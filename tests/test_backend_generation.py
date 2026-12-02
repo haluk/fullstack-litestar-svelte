@@ -116,3 +116,9 @@ def test_backend_has_middleware_settings(render, tmp_path):
     # documented in both env files
     for env in (".env", ".env.example"):
         assert "RATE_LIMIT_PER_MINUTE=300" in (project / env).read_text()
+
+
+def test_backend_coverage_threshold(render, tmp_path):
+    project = render(tmp_path)
+    pyproject = (project / "backend" / "pyproject.toml").read_text()
+    assert "fail_under = 90" in pyproject

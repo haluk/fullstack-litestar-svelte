@@ -70,4 +70,3 @@ def test_minimal_project_passes_gates(render, tmp_path):
     run_checked([bun, "install"], frontend)
     for script in ("check", "lint", "test:unit", "build"):
         run_checked([bun, "run", script], frontend)
-

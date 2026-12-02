@@ -87,6 +87,10 @@ DEP002 = ["asyncpg"]  # loaded by SQLAlchemy from the DATABASE_URL driver name
 source = ["src"]
 branch = true
 
+[tool.coverage.report]
+fail_under = 90
+show_missing = true
+
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"

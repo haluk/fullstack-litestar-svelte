@@ -48,6 +48,19 @@ export default defineConfig(({ mode }) => ({
 		environment: 'jsdom',
 		globals: true,
 		setupFiles: ['./vitest-setup.ts'],
-		include: ['src/**/*.{test,spec}.{js,ts}', 'src/**/*.svelte.{test,spec}.{js,ts}']
+		include: ['src/**/*.{test,spec}.{js,ts}', 'src/**/*.svelte.{test,spec}.{js,ts}'],
+		coverage: {
+			provider: 'v8',
+			// src/routes/** is covered by Playwright e2e, not unit tests.
+			include: ['src/lib/**/*.{ts,svelte}', 'src/hooks.server.ts'],
+			exclude: [
+				'src/lib/components/ui/**',
+				'src/lib/paraglide/**',
+				'src/lib/api/schema.d.ts',
+				'src/lib/utils.ts',
+				'**/*.test.ts'
+			],
+			thresholds: { lines: 85, functions: 85, branches: 70, statements: 80 }
+		}
 	}
 }));

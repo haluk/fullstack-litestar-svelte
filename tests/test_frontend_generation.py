@@ -144,3 +144,9 @@ def test_frontend_sets_content_security_policy(render, tmp_path):
     vite = (project / "frontend" / "vite.config.ts").read_text()
     assert "csp:" in vite
     assert "'frame-ancestors': ['none']" in vite
+
+
+def test_frontend_coverage_threshold(render, tmp_path):
+    project = render(tmp_path)
+    vite_config = (project / "frontend" / "vite.config.ts").read_text()
+    assert "thresholds" in vite_config
