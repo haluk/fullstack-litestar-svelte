@@ -24,6 +24,9 @@ gzip_comp_level 5;
 gzip_min_length 1024;
 gzip_types application/json application/javascript text/css text/plain text/xml application/xml image/svg+xml;
 
+# Do not advertise the nginx version in responses or error pages.
+server_tokens off;
+
 server {
 	listen 80;
 	server_name {{ domain }};
@@ -33,6 +36,12 @@ server {
 
 		add_header X-Content-Type-Options "nosniff" always;
 		add_header Referrer-Policy "no-referrer" always;
+		# add_header is not inherited into a location that declares its own, so each
+		# location lists every header it needs. HSTS only takes effect over HTTPS (TLS is
+		# terminated in front of nginx); browsers ignore it on plain HTTP.
+		add_header Strict-Transport-Security "max-age=63072000; includeSubDomains" always;
+		# The API only returns JSON: forbid loading or framing anything from its responses.
+		add_header Content-Security-Policy "default-src 'none'; frame-ancestors 'none'" always;
 
 		proxy_pass http://api_backend;
 		proxy_set_header Host $host;
@@ -68,9 +77,11 @@ server {
 		add_header X-Content-Type-Options "nosniff" always;
 		add_header X-Frame-Options "DENY" always;
 		add_header Referrer-Policy "strict-origin-when-cross-origin" always;
-		add_header Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()" always;
-		# Enable once the site is served over HTTPS (browsers then refuse plain HTTP for a year):
-		# add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+		add_header Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()" always;
+		add_header Cross-Origin-Opener-Policy "same-origin" always;
+		add_header Cross-Origin-Resource-Policy "same-origin" always;
+		# HSTS only takes effect over HTTPS (TLS is terminated in front of nginx).
+		add_header Strict-Transport-Security "max-age=63072000; includeSubDomains" always;
 
 		proxy_pass http://web_backend;
 		# the OIDC callback sets several token cookies; default buffers are too small

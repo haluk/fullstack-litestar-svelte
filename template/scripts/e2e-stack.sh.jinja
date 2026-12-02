@@ -22,4 +22,15 @@ if [ "$healthy" != "true" ]; then
 	docker compose -f compose.prod.yaml logs --tail 50 keycloak >&2 || true
 	exit 1
 fi
+# the security headers nginx must add (header names are case-insensitive)
+require_header() {
+	local url="$1" pattern="$2"
+	if ! curl -sI "$url" | tr -d '\r' | grep -qi "^$pattern"; then
+		echo "security header check failed: $url is missing '$pattern'" >&2
+		exit 1
+	fi
+}
+require_header http://localhost/ "Permissions-Policy:"
+require_header http://localhost/ "Cross-Origin-Opener-Policy:"
+require_header http://localhost/api/health "Content-Security-Policy: default-src 'none'"
 (cd "$ROOT_DIR/frontend" && bun install && bunx playwright install --with-deps chromium && E2E_BASE_URL=http://localhost bun run test:e2e:full)

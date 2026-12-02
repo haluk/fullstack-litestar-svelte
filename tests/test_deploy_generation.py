@@ -173,8 +173,42 @@ def test_nginx_hardening(render, tmp_path):
     assert "limit_req_zone" in nginx and "limit_req_status 429;" in nginx
     assert "proxy_set_header X-Request-ID $request_id;" in nginx
     assert 'add_header X-Frame-Options "DENY" always;' in nginx
-    # HSTS ships commented out: it must only be enabled behind HTTPS
-    assert "# add_header Strict-Transport-Security" in nginx
+
+
+def _location(nginx: str, path: str) -> str:
+    start = nginx.index(f"location {path} {{")
+    end = nginx.find("\n\tlocation ", start + 1)
+    return nginx[start : end if end != -1 else len(nginx)]
+
+
+def test_nginx_security_headers(render, tmp_path):
+    project = render(tmp_path)
+    nginx = (project / "deploy" / "nginx" / "nginx.conf").read_text()
+    assert "server_tokens off;" in nginx
+    hsts = 'add_header Strict-Transport-Security "max-age=63072000; includeSubDomains" always;'
+    web = _location(nginx, "/")
+    assert hsts in web
+    for header in (
+        'Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"',
+        'Cross-Origin-Opener-Policy "same-origin"',
+        'Cross-Origin-Resource-Policy "same-origin"',
+    ):
+        assert f"add_header {header} always;" in web
+    api = _location(nginx, "/api/")
+    assert hsts in api
+    assert (
+        "add_header Content-Security-Policy \"default-src 'none'; frame-ancestors 'none'\" always;"
+        in api
+    )
+    auth = _location(nginx, "/auth/")
+    assert "add_header" not in auth
+
+
+def test_e2e_stack_checks_security_headers(render, tmp_path):
+    project = render(tmp_path)
+    script = (project / "scripts" / "e2e-stack.sh").read_text()
+    assert "Permissions-Policy" in script and "Cross-Origin-Opener-Policy" in script
+    assert "default-src 'none'" in script
 
 
 def test_nginx_routes_keycloak_under_auth(render, tmp_path):
