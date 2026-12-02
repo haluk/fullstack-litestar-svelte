@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>%sveltekit.status% %sveltekit.error.message%</title>
+	</head>
+	<body
+		style="
+			margin: 0;
+			display: grid;
+			min-height: 100vh;
+			place-items: center;
+			font-family: system-ui, sans-serif;
+			text-align: center;
+			color: #18181b;
+		"
+	>
+		<main>
+			<h1 style="margin: 0; font-size: 3rem">%sveltekit.status%</h1>
+			<p style="color: #71717a">%sveltekit.error.message%</p>
+			<p><a href="/">Back to home</a></p>
+		</main>
+	</body>
+</html>
