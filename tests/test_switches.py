@@ -51,9 +51,16 @@ def test_i18n_locales_asked_only_with_i18n(render, tmp_path):
     assert "i18n_locales" not in answers
 
 
-def test_invalid_locales_rejected(render, tmp_path):
-    with pytest.raises(ValueError):
-        render(tmp_path, i18n=True, i18n_locales="")
+@pytest.mark.parametrize("locales", ["", "EN", "en_US", "en,"])
+def test_invalid_locales_rejected(render, tmp_path, locales):
+    with pytest.raises(ValueError, match="comma-separated locale codes"):
+        render(tmp_path, i18n=True, i18n_locales=locales)
+
+
+@pytest.mark.parametrize("locales", ["en", "en,pt-BR", "fr,en"])
+def test_valid_locales_accepted(render, tmp_path, locales):
+    project = render(tmp_path, i18n=True, i18n_locales=locales)
+    assert f"i18n_locales: {locales}" in (project / ".copier-answers.yml").read_text()
 
 
 def test_minimal_project_passes_gates(render, tmp_path):
