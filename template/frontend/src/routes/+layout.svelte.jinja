@@ -6,6 +6,7 @@
 {%- endif %}
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { APP_NAME } from '#lib/config.js';
+	import ThemeToggle from '#lib/components/ThemeToggle.svelte';
 	let { children, data } = $props();
 
 {%- if include_examples %}
@@ -44,6 +45,7 @@
 			</nav>
 {%- endif %}
 			<div class="ml-auto flex items-center gap-3 text-sm">
+				<ThemeToggle />
 				{% raw %}{#if data.user}{% endraw %}
 					<span class="hidden text-muted-foreground sm:inline">
 						{data.user.name ?? data.user.username}
