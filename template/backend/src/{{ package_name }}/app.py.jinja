@@ -4,7 +4,9 @@ from __future__ import annotations
 
 from typing import Any
 
+from advanced_alchemy.extensions.litestar import SQLAlchemyPlugin
 from litestar import Litestar, Request, Router, get
+from litestar.plugins import PluginProtocol
 from litestar.plugins.prometheus import PrometheusController
 from litestar.types import ControllerRouterHandler, Middleware
 from sqlalchemy import text
@@ -16,7 +18,7 @@ from {{ package_name }}.domain.dashboard.controllers import DashboardController
 from {{ package_name }}.domain.items.controllers import ItemController
 {%- endif %}
 from {{ package_name }}.lib.auth import KeycloakTokenVerifier, KeycloakUser, build_keycloak_auth
-from {{ package_name }}.lib.db import sqlalchemy_plugin
+from {{ package_name }}.lib.db import db_config
 from {{ package_name }}.lib.observability import (
     cors_config,
     logging_config,
@@ -25,6 +27,9 @@ from {{ package_name }}.lib.observability import (
     request_logging,
 )
 from {{ package_name }}.lib.request_id import RequestIdMiddleware
+{%- if opentelemetry %}
+from {{ package_name }}.lib.telemetry import telemetry_plugin
+{%- endif %}
 
 
 @get("/health", sync_to_thread=False)
@@ -59,6 +64,14 @@ def create_app(
         Router(path="/api", route_handlers=[health, db_check, me])
     ]
 {%- endif %}
+    database = db_config(settings)
+    plugins: list[PluginProtocol] = [SQLAlchemyPlugin(config=database)]
+{%- if opentelemetry %}
+    tracing = telemetry_plugin(settings, database)
+    if tracing:
+        plugins.append(tracing)
+{%- endif %}
+
     metrics = prometheus_config(settings)
     if metrics:
         route_handlers.append(PrometheusController)
@@ -74,7 +87,7 @@ def create_app(
     ]
     return Litestar(
         route_handlers=route_handlers,
-        plugins=[sqlalchemy_plugin(settings)],
+        plugins=plugins,
         middleware=[m for m in middleware if m is not None],
         logging_config=logging_config(settings),
         cors_config=cors_config(settings),

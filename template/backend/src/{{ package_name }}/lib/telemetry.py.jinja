@@ -1,0 +1,48 @@
+"""OpenTelemetry tracing: opt-in via OTEL_EXPORTER_OTLP_ENDPOINT, a no-op without it."""
+
+import logging
+
+from advanced_alchemy.extensions.litestar import SQLAlchemyAsyncConfig
+from litestar.plugins.opentelemetry import OpenTelemetryConfig, OpenTelemetryPlugin
+from opentelemetry import trace
+from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
+from opentelemetry.instrumentation.sqlalchemy import SQLAlchemyInstrumentor
+from opentelemetry.sdk.resources import SERVICE_NAME, Resource
+from opentelemetry.sdk.trace import TracerProvider
+from opentelemetry.sdk.trace.export import BatchSpanProcessor
+
+from {{ package_name }}.config import Settings
+from {{ package_name }}.lib.observability import NOISY_PATHS
+
+
+def telemetry_plugin(
+    settings: Settings, db: SQLAlchemyAsyncConfig | None = None
+) -> OpenTelemetryPlugin | None:
+    """Trace requests (and queries, when ``db`` is given) to an OTLP/HTTP collector.
+
+    Returns None, creating no provider, exporter or connection, while no endpoint is set.
+    The provider is passed to the plugin rather than installed globally.
+    """
+    if not settings.otel_exporter_otlp_endpoint:
+        return None
+    endpoint = settings.otel_exporter_otlp_endpoint.rstrip("/")
+    provider = TracerProvider(resource=Resource.create({SERVICE_NAME: settings.otel_service_name}))
+    provider.add_span_processor(
+        BatchSpanProcessor(OTLPSpanExporter(endpoint=f"{endpoint}/v1/traces"))
+    )
+    if db is not None:
+        # skip_dep_check: the instrumentor still declares SQLAlchemy < 2.1 and would silently
+        # do nothing, yet it works with the 2.1 this project requires (the test covers it).
+        SQLAlchemyInstrumentor().instrument(
+            engine=db.get_engine().sync_engine, tracer_provider=provider, skip_dep_check=True
+        )
+    return OpenTelemetryPlugin(OpenTelemetryConfig(tracer_provider=provider, exclude=NOISY_PATHS))
+
+
+class TraceIdFilter(logging.Filter):
+    """Adds ``trace_id`` to every log record (``-`` outside a span)."""
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        context = trace.get_current_span().get_span_context()
+        record.trace_id = format(context.trace_id, "032x") if context.is_valid else "-"
+        return True

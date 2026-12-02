@@ -23,14 +23,31 @@ def logging_config(settings: Settings) -> LoggingConfig:
     handlers = copy.deepcopy(default_handlers)
     # Records are queued and formatted on a background thread, so read the request id
     # where they enter the queue, while the request's context is still current.
+{%- if opentelemetry %}
+    handlers["queue_listener"]["filters"] = ["request_id", "trace_id"]
+{%- else %}
     handlers["queue_listener"]["filters"] = ["request_id"]
+{%- endif %}
     return LoggingConfig(
+{%- if opentelemetry %}
+        filters={
+            "request_id": {"()": RequestIdFilter},
+            # by import path: telemetry imports this module, so importing it here would cycle
+            "trace_id": {"()": "{{ package_name }}.lib.telemetry.TraceIdFilter"},
+        },
+        formatters={
+            "standard": {
+                "format": "%(asctime)s %(levelname)s [%(request_id)s %(trace_id)s] %(name)s: %(message)s"
+            }
+        },
+{%- else %}
         filters={"request_id": {"()": RequestIdFilter}},
         formatters={
             "standard": {
                 "format": "%(asctime)s %(levelname)s [%(request_id)s] %(name)s: %(message)s"
             }
         },
+{%- endif %}
         handlers=handlers,
         loggers={
             "litestar": {

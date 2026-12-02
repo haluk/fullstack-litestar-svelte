@@ -19,6 +19,9 @@ _exclude:
   - "{% if not include_examples %}frontend/src/lib/components/ItemList.svelte{% endif %}"
   - "{% if not include_examples %}frontend/src/lib/components/ItemList.svelte.test.ts{% endif %}"
   - "{% if not include_examples %}frontend/src/lib/components/dashboard{% endif %}"
+  # opentelemetry
+  - "{% if not opentelemetry %}backend/src/{{ package_name }}/lib/telemetry.py{% endif %}"
+  - "{% if not opentelemetry %}backend/tests/unit/test_telemetry.py{% endif %}"
 _answers_file: .copier-answers.yml
 
 project_name:

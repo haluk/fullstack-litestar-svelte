@@ -32,6 +32,11 @@ class Settings(BaseSettings):
     rate_limit_per_minute: int = 300
     # Serve Prometheus metrics at /metrics. nginx doesn't route it; scrape it internally.
     metrics_enabled: bool = False
+{%- if opentelemetry %}
+    # OTLP/HTTP collector base URL (e.g. http://localhost:4318). Unset disables tracing.
+    otel_exporter_otlp_endpoint: str | None = None
+    otel_service_name: str = "{{ project_slug }}-api"
+{%- endif %}
 
     @field_validator("cors_origins", "allowed_hosts", mode="before")
     @classmethod

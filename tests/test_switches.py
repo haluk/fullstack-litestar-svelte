@@ -77,3 +77,30 @@ def test_minimal_project_passes_gates(render, tmp_path):
     run_checked([bun, "install"], frontend)
     for script in ("check", "lint", "test:unit", "build"):
         run_checked([bun, "run", script], frontend)
+
+
+def test_otel_off_has_no_traces(render, tmp_path):
+    project = render(tmp_path, opentelemetry=False)
+    backend = project / "backend"
+    assert not list(backend.rglob("telemetry.py"))
+    assert not list(backend.rglob("test_telemetry.py"))
+    for rel in ("pyproject.toml", "src/acme_app/config.py", "src/acme_app/app.py"):
+        assert "opentelemetry" not in (backend / rel).read_text(), rel
+    leftovers = subprocess.run(
+        [
+            "grep",
+            "-rniE",
+            "--exclude-dir=.git",
+            "opentelemetry|telemetry|trace_id|otel",
+            str(backend),
+        ],
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    assert leftovers.stdout == ""
+
+
+def test_otel_on_by_default(render, tmp_path):
+    project = render(tmp_path)
+    assert (project / "backend/src/acme_app/lib/telemetry.py").is_file()

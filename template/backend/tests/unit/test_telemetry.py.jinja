@@ -1,0 +1,57 @@
+import logging
+from typing import Any
+
+import pytest
+from litestar.plugins.opentelemetry import OpenTelemetryPlugin
+from opentelemetry.instrumentation.sqlalchemy import SQLAlchemyInstrumentor
+from opentelemetry.sdk.trace import TracerProvider
+
+from {{ package_name }}.config import Settings
+from {{ package_name }}.lib.db import db_config
+from {{ package_name }}.lib.telemetry import TraceIdFilter, telemetry_plugin
+
+
+def _record() -> logging.LogRecord:
+    return logging.LogRecord("test", logging.INFO, __file__, 1, "message", None, None)
+
+
+def test_plugin_disabled_without_endpoint(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("OTEL_EXPORTER_OTLP_ENDPOINT", raising=False)
+    assert telemetry_plugin(Settings(_env_file=None)) is None
+
+
+def test_plugin_enabled_with_endpoint() -> None:
+    settings = Settings(otel_exporter_otlp_endpoint="http://collector.test:4318")
+    assert isinstance(telemetry_plugin(settings), OpenTelemetryPlugin)
+
+
+def test_plugin_instruments_the_database_engine() -> None:
+    settings = Settings(otel_exporter_otlp_endpoint="http://collector.test:4318")
+    try:
+        db = db_config(settings)
+        assert telemetry_plugin(settings, db) is not None
+        # the instrumentor hooks query events on the engine the plugin will use
+        dispatch: Any = db.get_engine().sync_engine.dispatch
+        assert len(dispatch.before_cursor_execute) > 0
+    finally:
+        SQLAlchemyInstrumentor().uninstrument()
+
+
+def test_trace_id_filter_outside_span() -> None:
+    record = _record()
+    assert TraceIdFilter().filter(record)
+    assert record.__dict__["trace_id"] == "-"
+
+
+def test_trace_id_filter_inside_span() -> None:
+    # a local provider: nothing is installed globally, so no state leaks between tests
+    tracer = TracerProvider().get_tracer("test")
+    record = _record()
+    with tracer.start_as_current_span("work") as span:
+        TraceIdFilter().filter(record)
+    assert record.__dict__["trace_id"] == format(span.get_span_context().trace_id, "032x")
+
+
+async def test_app_runs_without_collector(app_client) -> None:
+    response = await app_client.get("/api/health")
+    assert response.status_code == 200

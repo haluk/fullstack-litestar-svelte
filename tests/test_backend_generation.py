@@ -112,7 +112,10 @@ def test_backend_has_middleware_settings(render, tmp_path):
     ):
         assert setting in config_py
     assert (pkg / "lib" / "request_id.py").is_file()
-    assert "litestar[standard,prometheus]" in (project / "backend" / "pyproject.toml").read_text()
+    assert (
+        "litestar[standard,prometheus,opentelemetry]"
+        in (project / "backend" / "pyproject.toml").read_text()
+    )
     # documented in both env files
     for env in (".env", ".env.example"):
         assert "RATE_LIMIT_PER_MINUTE=300" in (project / env).read_text()
