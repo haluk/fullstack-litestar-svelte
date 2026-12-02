@@ -48,6 +48,10 @@ services:
       KEYCLOAK_INTERNAL_URL: http://keycloak:8080
       KEYCLOAK_REALM: {{ project_slug }}
       LITESTAR_APP: {{ package_name }}.app:app
+{%- if opentelemetry %}
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4318
+      OTEL_SERVICE_NAME: {{ project_slug }}-api
+{%- endif %}
     volumes:
       - ./backend:/app
     command: sh -c "uv sync && uv run litestar database upgrade --no-prompt && uv run litestar run --host 0.0.0.0 --port 8000 --reload"
@@ -70,11 +74,25 @@ services:
       KEYCLOAK_REALM: {{ project_slug }}
       KEYCLOAK_CLIENT_ID: {{ project_slug }}-web
       KEYCLOAK_CLIENT_SECRET: ${KEYCLOAK_CLIENT_SECRET:-change-me-client-secret}
+{%- if opentelemetry %}
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4318
+      OTEL_SERVICE_NAME: {{ project_slug }}-web
+{%- endif %}
     volumes:
       - ./frontend:/app
     command: sh -c "bun install && bun run dev --host 0.0.0.0 --port 3000"
     ports:
       - "{{ frontend_port }}:3000"
+
+{%- if opentelemetry %}
+
+  jaeger:
+    image: jaegertracing/jaeger:2.23.0
+    # all-in-one with in-memory storage: traces are lost on restart
+    ports:
+      - "16686:16686" # UI
+      - "4318:4318" # OTLP/HTTP, for api/web running on the host
+{%- endif %}
 
 volumes:
   db_data:

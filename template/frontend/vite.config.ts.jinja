@@ -12,6 +12,10 @@ export default defineConfig(({ mode }) => ({
 					filename.split(/[/\\]/).includes('node_modules') ? undefined : true
 			},
 			adapter: adapter({ out: 'build', precompress: true }),
+{%- if opentelemetry %}
+			// spans for SvelteKit server work; src/instrumentation.server.ts starts the SDK
+			tracing: { server: true },
+{%- endif %}
 			// Content-Security-Policy header on every page; SvelteKit adds per-response
 			// nonces/hashes for its own inline scripts and styles. Keycloak's login pages are
 			// full-page navigations, so they need no entries here.

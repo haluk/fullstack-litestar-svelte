@@ -79,6 +79,11 @@ services:
       # /metrics is reachable only inside the compose network (nginx doesn't route it)
       METRICS_ENABLED: ${METRICS_ENABLED:-false}
       LITESTAR_APP: {{ package_name }}.app:app
+{%- if opentelemetry %}
+      # OTLP/HTTP collector URL; empty disables tracing
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+      OTEL_SERVICE_NAME: {{ project_slug }}-api
+{%- endif %}
     command: sh -c "litestar database upgrade --no-prompt && litestar run --host 0.0.0.0 --port 8000"
     restart: unless-stopped
 
@@ -102,6 +107,10 @@ services:
       ADDRESS_HEADER: x-forwarded-for
       XFF_DEPTH: "1"
       BODY_SIZE_LIMIT: 10M
+{%- if opentelemetry %}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+      OTEL_SERVICE_NAME: {{ project_slug }}-web
+{%- endif %}
     restart: unless-stopped
 
   nginx:

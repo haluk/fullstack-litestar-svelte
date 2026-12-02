@@ -22,6 +22,8 @@ _exclude:
   # opentelemetry
   - "{% if not opentelemetry %}backend/src/{{ package_name }}/lib/telemetry.py{% endif %}"
   - "{% if not opentelemetry %}backend/tests/unit/test_telemetry.py{% endif %}"
+  - "{% if not opentelemetry %}frontend/src/instrumentation.server.ts{% endif %}"
+  - "{% if not opentelemetry %}frontend/src/instrumentation.server.test.ts{% endif %}"
 _answers_file: .copier-answers.yml
 
 project_name:

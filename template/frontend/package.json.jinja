@@ -54,6 +54,11 @@
 		"vitest": "^5.1.2"
 	},
 	"dependencies": {
+{%- if opentelemetry %}
+		"@opentelemetry/auto-instrumentations-node": "^0.83.1",
+		"@opentelemetry/exporter-trace-otlp-proto": "^0.302.0",
+		"@opentelemetry/sdk-node": "^0.302.0",
+{%- endif %}
 		"clsx": "^2.1.1",
 		"openapi-fetch": "^0.17.0",
 		"tailwind-merge": "^3.7.3"

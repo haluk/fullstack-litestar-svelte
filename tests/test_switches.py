@@ -1,5 +1,7 @@
 """Generation-time switches: what each Copier answer adds or removes."""
 
+import json
+import os
 import shutil
 import subprocess
 
@@ -99,6 +101,45 @@ def test_otel_off_has_no_traces(render, tmp_path):
         text=True,
     )
     assert leftovers.stdout == ""
+    assert not (project / "frontend/src/instrumentation.server.ts").exists()
+    assert not (project / "frontend/src/instrumentation.server.test.ts").exists()
+    assert "tracing" not in (project / "frontend/vite.config.ts").read_text()
+    for rel in (
+        "frontend/package.json",
+        ".env.example",
+        ".env",
+        "compose.yaml",
+        "compose.prod.yaml",
+        "README.md",
+    ):
+        text = (project / rel).read_text()
+        assert "@opentelemetry" not in text, rel
+        assert "OTEL_" not in text, rel
+        assert "jaeger" not in text.lower(), rel
+
+
+def test_otel_on_wires_jaeger(render, tmp_path):
+    project = render(tmp_path)
+    docker = shutil.which("docker")
+    assert docker
+    r = subprocess.run(
+        [docker, "compose", "-f", "compose.yaml", "config", "--format", "json"],
+        cwd=project,
+        check=True,
+        capture_output=True,
+        text=True,
+        env={"PATH": os.environ["PATH"]},
+    )
+    services = json.loads(r.stdout)["services"]
+    assert services["jaeger"]["image"] == "jaegertracing/jaeger:2.23.0"
+    for name in ("api", "web"):
+        env = services[name]["environment"]
+        assert env["OTEL_EXPORTER_OTLP_ENDPOINT"] == "http://jaeger:4318"
+        assert env["OTEL_SERVICE_NAME"] == f"acme-app-{'api' if name == 'api' else 'web'}"
+    assert (project / "frontend/src/instrumentation.server.ts").is_file()
+    assert "tracing" in (project / "frontend/vite.config.ts").read_text()
+    assert "OTEL_EXPORTER_OTLP_ENDPOINT" in (project / ".env.example").read_text()
+    assert "## Tracing" in (project / "README.md").read_text()
 
 
 def test_otel_on_by_default(render, tmp_path):

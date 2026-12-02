@@ -1,0 +1,16 @@
+// Loaded by SvelteKit before any app code (kit `tracing.server`). Inert unless
+// OTEL_EXPORTER_OTLP_ENDPOINT is set, so nothing is constructed and no connection is attempted.
+import { getNodeAutoInstrumentations } from '@opentelemetry/auto-instrumentations-node';
+import { OTLPTraceExporter } from '@opentelemetry/exporter-trace-otlp-proto';
+import { NodeSDK } from '@opentelemetry/sdk-node';
+
+if (process.env.OTEL_EXPORTER_OTLP_ENDPOINT) {
+	new NodeSDK({
+		serviceName: process.env.OTEL_SERVICE_NAME ?? '{{ project_slug }}-web',
+		// reads OTEL_EXPORTER_OTLP_ENDPOINT and appends /v1/traces
+		traceExporter: new OTLPTraceExporter(),
+		instrumentations: [
+			getNodeAutoInstrumentations({ '@opentelemetry/instrumentation-fs': { enabled: false } })
+		]
+	}).start();
+}

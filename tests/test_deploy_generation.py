@@ -391,3 +391,10 @@ def test_runtime_images_are_hardened(render, tmp_path):
         assert f"/usr/local/lib/node_modules/{tool}" in frontend
     for tool in ("npm", "npx", "corepack"):
         assert f"/usr/local/bin/{tool}" in frontend
+
+
+def test_prod_compose_passes_otel_endpoint_through_empty_by_default(render, tmp_path):
+    project = render(tmp_path)
+    prod = (project / "compose.prod.yaml").read_text()
+    assert prod.count("OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}") == 2
+    assert "jaeger" not in prod
