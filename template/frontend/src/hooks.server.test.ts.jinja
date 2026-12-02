@@ -1,4 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+{%- if opentelemetry %}
+import { context, propagation, trace } from '@opentelemetry/api';
+import { AsyncLocalStorageContextManager } from '@opentelemetry/context-async-hooks';
+import { W3CTraceContextPropagator } from '@opentelemetry/core';
+import { BasicTracerProvider } from '@opentelemetry/sdk-trace-base';
+{%- endif %}
 import { handle, handleFetch } from './hooks.server';
 
 function makeEvent(origin = 'https://app.example.com', token?: string, requestId?: string) {
@@ -139,3 +145,41 @@ describe('handleFetch', () => {
 		expect(seen!.url).toBe('https://app.example.com/api/things');
 	});
 });
+{%- if opentelemetry %}
+
+describe('handleFetch trace propagation', () => {
+	const apiCall = async () => {
+		let seen: Request | undefined;
+		const fetchSpy = (async (req: Request) => {
+			seen = req;
+			return new Response('{}');
+		}) as any;
+		await handleFetch({
+			event: makeEvent('https://app.example.com'),
+			request: new Request('https://app.example.com/api/things'),
+			fetch: fetchSpy
+		} as any);
+		return seen!;
+	};
+
+	it('adds no traceparent when no SDK is registered', async () => {
+		expect((await apiCall()).headers.has('traceparent')).toBe(false);
+	});
+
+	it('forwards the active span as traceparent to the API', async () => {
+		context.setGlobalContextManager(new AsyncLocalStorageContextManager().enable());
+		propagation.setGlobalPropagator(new W3CTraceContextPropagator());
+		const provider = new BasicTracerProvider();
+		const span = provider.getTracer('test').startSpan('root');
+		try {
+			const seen = await context.with(trace.setSpan(context.active(), span), apiCall);
+			const { traceId, spanId } = span.spanContext();
+			expect(seen.headers.get('traceparent')).toBe(`00-${traceId}-${spanId}-01`);
+		} finally {
+			span.end();
+			context.disable();
+			propagation.disable();
+		}
+	});
+});
+{%- endif %}

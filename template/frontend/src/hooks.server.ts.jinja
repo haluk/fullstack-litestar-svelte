@@ -1,4 +1,7 @@
 import type { Handle, HandleFetch } from '@sveltejs/kit/hooks';
+{%- if opentelemetry %}
+import { context, propagation } from '@opentelemetry/api';
+{%- endif %}
 import {
 	clearTokens,
 	COOKIES,
@@ -78,5 +81,15 @@ export const handleFetch: HandleFetch = async ({ event, request, fetch }) => {
 	if (event.locals.token && isApi) {
 		target.headers.set('Authorization', `Bearer ${event.locals.token}`);
 	}
+{%- if opentelemetry %}
+	if (isApi) {
+		// no-op until an SDK is registered (OTEL_EXPORTER_OTLP_ENDPOINT set); Headers.set
+		// overwrites, so fetch instrumentation (Node) cannot produce a second traceparent.
+		// Bun's fetch has no instrumentation, so this is what links web to api there.
+		propagation.inject(context.active(), target.headers, {
+			set: (carrier, key, value) => carrier.set(key, value)
+		});
+	}
+{%- endif %}
 	return fetch(target);
 };
