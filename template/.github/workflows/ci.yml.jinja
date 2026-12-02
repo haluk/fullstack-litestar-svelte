@@ -39,6 +39,22 @@ jobs:
       - run: bun run test:unit
       - run: bun run build
 
+  api-types:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.1
+        with:
+          python-version: "{{ python_version }}"
+      - uses: oven-sh/setup-bun@v2
+      - run: uv sync --locked
+        working-directory: backend
+      - run: bun install --frozen-lockfile
+        working-directory: frontend
+      - run: ./scripts/gen-api.sh
+      - name: Fail if the committed schema is stale
+        run: git diff --exit-code frontend/src/lib/api/schema.d.ts
+
   images:
     runs-on: ubuntu-latest
     steps:

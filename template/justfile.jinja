@@ -68,6 +68,10 @@ fmt:
 	cd backend && uv run ruff format .
 	cd frontend && bun run format
 
+# regenerate the typed API schema (frontend/src/lib/api/schema.d.ts) from the backend
+gen-api:
+	./scripts/gen-api.sh
+
 # scan dependencies for known vulnerabilities
 audit:
 	cd backend && uv audit --preview-features audit-command

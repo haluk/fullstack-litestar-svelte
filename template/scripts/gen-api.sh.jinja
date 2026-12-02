@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Regenerate frontend/src/lib/api/schema.d.ts from the backend's OpenAPI schema.
+# Run from anywhere; needs `uv sync` in backend/ and `bun install` in frontend/.
+set -euo pipefail
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+SCHEMA="$ROOT_DIR/backend/openapi.json"
+trap 'rm -f "$SCHEMA"' EXIT
+(cd "$ROOT_DIR/backend" && LITESTAR_APP={{ package_name }}.app:app uv run litestar schema openapi --output openapi.json)
+cd "$ROOT_DIR/frontend"
+bunx openapi-typescript ../backend/openapi.json -o src/lib/api/schema.d.ts
+bunx prettier --write src/lib/api/schema.d.ts
