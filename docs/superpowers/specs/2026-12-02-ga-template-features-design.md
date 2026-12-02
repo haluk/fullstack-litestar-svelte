@@ -1,7 +1,7 @@
 # Template features for general availability — design
 
 Date: 2026-12-02
-Status: draft, awaiting approval (owner questions answered)
+Status: approved 2026-12-02
 
 ## Intent
 
