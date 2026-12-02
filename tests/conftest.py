@@ -1,5 +1,6 @@
 """Pytest fixtures for exercising the Copier template."""
 
+import subprocess
 from pathlib import Path
 
 import copier
@@ -13,6 +14,18 @@ DEFAULT_ANSWERS = {
     "author_email": "test@example.com",
     "db_password": "secret",
 }
+
+# Every optional feature switched off: the leanest project the template can generate.
+MINIMAL = {"include_examples": False, "opentelemetry": False, "i18n": False}
+
+
+def run_checked(cmd: list[str], cwd: Path) -> None:
+    """Run a command in `cwd`, raising an AssertionError with its output on failure."""
+    result = subprocess.run(cmd, cwd=cwd, check=False, capture_output=True, text=True)
+    if result.returncode != 0:
+        raise AssertionError(
+            f"{' '.join(cmd)} failed (exit {result.returncode}):\n{result.stdout}\n{result.stderr}"
+        )
 
 
 @pytest.fixture

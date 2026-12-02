@@ -11,8 +11,10 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from {{ package_name }}.config import Settings, get_settings
+{%- if include_examples %}
 from {{ package_name }}.domain.dashboard.controllers import DashboardController
 from {{ package_name }}.domain.items.controllers import ItemController
+{%- endif %}
 from {{ package_name }}.lib.auth import KeycloakTokenVerifier, KeycloakUser, build_keycloak_auth
 from {{ package_name }}.lib.db import sqlalchemy_plugin
 from {{ package_name }}.lib.observability import (
@@ -46,11 +48,17 @@ def create_app(
     token_verifier: KeycloakTokenVerifier | None = None, settings: Settings | None = None
 ) -> Litestar:
     settings = settings or get_settings()
+{%- if include_examples %}
     route_handlers: list[ControllerRouterHandler] = [
         Router(
             path="/api", route_handlers=[health, db_check, me, ItemController, DashboardController]
         )
     ]
+{%- else %}
+    route_handlers: list[ControllerRouterHandler] = [
+        Router(path="/api", route_handlers=[health, db_check, me])
+    ]
+{%- endif %}
     metrics = prometheus_config(settings)
     if metrics:
         route_handlers.append(PrometheusController)

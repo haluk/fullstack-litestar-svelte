@@ -1,5 +1,6 @@
 import shutil
-import subprocess
+
+from tests.conftest import run_checked
 
 
 def test_backend_package_dir_uses_package_name(render, tmp_path):
@@ -73,24 +74,16 @@ def test_backend_db_module_uses_advanced_alchemy(render, tmp_path):
     assert 'before_send_handler="autocommit"' in db_py
 
 
-def _run_checked(cmd, cwd):
-    result = subprocess.run(cmd, cwd=cwd, check=False, capture_output=True, text=True)
-    if result.returncode != 0:
-        raise AssertionError(
-            f"{' '.join(cmd)} failed (exit {result.returncode}):\n{result.stdout}\n{result.stderr}"
-        )
-
-
 def test_rendered_backend_passes_static_checks(render, tmp_path):
     project = render(tmp_path)
     backend = project / "backend"
     uv = shutil.which("uv")
     assert uv, "uv must be installed to run the static gate"
-    _run_checked([uv, "sync"], backend)
-    _run_checked([uv, "run", "ruff", "check", "."], backend)
-    _run_checked([uv, "run", "ruff", "format", "--check", "."], backend)
-    _run_checked([uv, "run", "ty", "check"], backend)
-    _run_checked([uv, "run", "deptry", "src", "tests", "migrations"], backend)
+    run_checked([uv, "sync"], backend)
+    run_checked([uv, "run", "ruff", "check", "."], backend)
+    run_checked([uv, "run", "ruff", "format", "--check", "."], backend)
+    run_checked([uv, "run", "ty", "check"], backend)
+    run_checked([uv, "run", "deptry", "src", "tests", "migrations"], backend)
 
 
 def test_migrations_env_is_templatized(render, tmp_path):

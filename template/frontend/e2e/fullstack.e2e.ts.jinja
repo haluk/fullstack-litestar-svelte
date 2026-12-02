@@ -3,15 +3,22 @@ import { expect, test } from '@playwright/test';
 const BASE = process.env.E2E_BASE_URL ?? 'http://localhost';
 const username = `e2e-${Date.now()}`;
 
-test('register in Keycloak → create item → see it on the dashboard → logout', async ({ page }) => {
+test('{% if include_examples %}register in Keycloak → create item → see it on the dashboard → logout{% else %}register in Keycloak → land back signed in → logout{% endif %}', async ({ page }) => {
 	// a too-strict Content-Security-Policy fails silently in the UI; make it fail here
 	const cspViolations: string[] = [];
 	page.on('console', (msg) => {
 		if (/content security policy/i.test(msg.text())) cspViolations.push(msg.text());
 	});
 
+{%- if include_examples %}
+
 	// protected page bounces through /login to the Keycloak sign-in page
 	await page.goto(`${BASE}/items`);
+{%- else %}
+
+	// /login redirects to the Keycloak sign-in page
+	await page.goto(`${BASE}/login?returnTo=/`);
+{%- endif %}
 	await page.getByRole('link', { name: /register/i }).click();
 
 	await page.locator('#username').fill(username);
@@ -21,6 +28,8 @@ test('register in Keycloak → create item → see it on the dashboard → logou
 	await page.locator('#password').fill('password123');
 	await page.locator('#password-confirm').fill('password123');
 	await page.getByRole('button', { name: /register/i }).click();
+
+{%- if include_examples %}
 
 	// back in the app with a session, on the page we originally asked for
 	await expect(page).toHaveURL(new RegExp('/items$'));
@@ -33,6 +42,11 @@ test('register in Keycloak → create item → see it on the dashboard → logou
 	await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
 	await expect(page.getByText('E2E Widget')).toBeVisible();
 	await expect(page.getByRole('img', { name: /Items created per day/ })).toBeVisible();
+{%- else %}
+
+	// back in the app with a session
+	await expect(page).toHaveURL(new RegExp('/$'));
+{%- endif %}
 
 	await page.getByRole('button', { name: /logout/i }).click();
 	await expect(page.getByRole('link', { name: 'Login' })).toBeVisible();

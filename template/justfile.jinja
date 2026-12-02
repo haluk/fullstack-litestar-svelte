@@ -26,7 +26,7 @@ be-run:
 	cd backend && LITESTAR_APP={{ package_name }}.app:app uv run litestar run --reload --port "${BACKEND_PORT}"
 
 # run the frontend dev server on your machine
-# SvelteKit SSR (e.g. the items page load) fetches the API via INTERNAL_API_URL.
+# SvelteKit SSR (e.g. page loads) fetches the API via INTERNAL_API_URL.
 # The .env value (http://api:8000) is the docker-internal host and is unreachable
 # here, so point it at the backend on localhost. (Browser /api calls use Vite's proxy.)
 fe-run:

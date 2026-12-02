@@ -1,4 +1,24 @@
 _subdirectory: template
+
+# Specifying _exclude replaces Copier's defaults, so the ones we still need are restated.
+# Paths are relative to the template subdirectory; a rendered empty string excludes nothing.
+_exclude:
+  - "~*"
+  - "*.py[co]"
+  - "__pycache__"
+  - ".DS_Store"
+  - ".git"
+  # include_examples
+  - "{% if not include_examples %}backend/src/{{ package_name }}/domain/items{% endif %}"
+  - "{% if not include_examples %}backend/src/{{ package_name }}/domain/dashboard{% endif %}"
+  - "{% if not include_examples %}backend/migrations/versions/996da65e9ea7_initial.py{% endif %}"
+  - "{% if not include_examples %}backend/tests/integration/test_items.py{% endif %}"
+  - "{% if not include_examples %}backend/tests/integration/test_dashboard.py{% endif %}"
+  - "{% if not include_examples %}frontend/src/routes/items{% endif %}"
+  - "{% if not include_examples %}frontend/src/routes/dashboard{% endif %}"
+  - "{% if not include_examples %}frontend/src/lib/components/ItemList.svelte{% endif %}"
+  - "{% if not include_examples %}frontend/src/lib/components/ItemList.svelte.test.ts{% endif %}"
+  - "{% if not include_examples %}frontend/src/lib/components/dashboard{% endif %}"
 _answers_file: .copier-answers.yml
 
 project_name:
@@ -90,6 +110,31 @@ domain:
   type: str
   help: Deployment domain
   default: "localhost"
+
+include_examples:
+  type: bool
+  help: Include the example Items feature and Dashboard (backend, migration, frontend pages and tests)
+  default: true
+
+opentelemetry:
+  type: bool
+  help: Include OpenTelemetry tracing support
+  default: true
+
+i18n:
+  type: bool
+  help: Include internationalization (i18n) support in the frontend
+  default: false
+
+i18n_locales:
+  type: str
+  help: Comma-separated locale codes (e.g. en,de or en,pt-BR)
+  default: "en,de"
+  when: "{{ i18n }}"
+  validator: >-
+    {% if not (i18n_locales | regex_search('^[a-z]{2,3}(-[A-Z]{2})?(,[a-z]{2,3}(-[A-Z]{2})?)*$')) %}
+    Use comma-separated locale codes such as en,de or en,pt-BR.
+    {% endif %}
 
 bootstrap:
   type: bool

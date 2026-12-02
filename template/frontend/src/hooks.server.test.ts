@@ -95,7 +95,7 @@ describe('request id', () => {
 			seen = req;
 			return new Response('{}');
 		}) as any;
-		const req = new Request('https://app.example.com/api/items');
+		const req = new Request('https://app.example.com/api/things');
 		await handleFetch({
 			event: makeEvent('https://app.example.com', 'tok', 'rid-1'),
 			request: req,
@@ -113,13 +113,13 @@ describe('handleFetch', () => {
 			seen = req;
 			return new Response('{}');
 		}) as any;
-		const req = new Request('https://app.example.com/api/items');
+		const req = new Request('https://app.example.com/api/things');
 		await handleFetch({
 			event: makeEvent('https://app.example.com', 'tok'),
 			request: req,
 			fetch: fetchSpy
 		} as any);
-		expect(seen!.url).toBe('http://api:8000/api/items');
+		expect(seen!.url).toBe('http://api:8000/api/things');
 		expect(seen!.headers.get('Authorization')).toBe('Bearer tok');
 		delete process.env.INTERNAL_API_URL;
 	});
@@ -130,12 +130,12 @@ describe('handleFetch', () => {
 			seen = req;
 			return new Response('{}');
 		}) as any;
-		const req = new Request('https://app.example.com/api/items');
+		const req = new Request('https://app.example.com/api/things');
 		await handleFetch({
 			event: makeEvent('https://app.example.com'),
 			request: req,
 			fetch: fetchSpy
 		} as any);
-		expect(seen!.url).toBe('https://app.example.com/api/items');
+		expect(seen!.url).toBe('https://app.example.com/api/things');
 	});
 });

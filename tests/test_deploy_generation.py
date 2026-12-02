@@ -282,5 +282,13 @@ def test_copier_bootstrap_task_matches_just_bootstrap():
     import yaml
 
     copier_yml = yaml.safe_load((Path(__file__).resolve().parent.parent / "copier.yml").read_text())
-    tasks = [t for t in copier_yml["_tasks"] if isinstance(t, dict) and t.get("when") == "{{ bootstrap }}"]
-    assert {"command": "bunx playwright install chromium", "working_directory": "frontend", "when": "{{ bootstrap }}"} in tasks
+    tasks = [
+        t
+        for t in copier_yml["_tasks"]
+        if isinstance(t, dict) and t.get("when") == "{{ bootstrap }}"
+    ]
+    assert {
+        "command": "bunx playwright install chromium",
+        "working_directory": "frontend",
+        "when": "{{ bootstrap }}",
+    } in tasks

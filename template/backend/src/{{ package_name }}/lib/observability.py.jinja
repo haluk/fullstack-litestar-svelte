@@ -95,7 +95,7 @@ def rate_limit(settings: Settings) -> DefineMiddleware | None:
 def prometheus_config(settings: Settings) -> PrometheusConfig | None:
     if not settings.metrics_enabled:
         return None
-    # group_path labels by route template (/api/items/{item_id}), keeping cardinality low
+    # group_path labels by route template (/api/things/{thing_id}), keeping cardinality low
     return PrometheusConfig(
         app_name="{{ package_name }}", prefix="{{ package_name }}", exclude=NOISY_PATHS, group_path=True
     )

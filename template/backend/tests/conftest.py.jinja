@@ -105,8 +105,11 @@ async def client(
 ) -> AsyncIterator[AsyncTestClient]:
     """Client backed by a disposable Postgres, schema created fresh."""
     monkeypatch.setenv("DATABASE_URL", postgres_url)
+{%- if include_examples %}
     # Import models so their tables register on the shared metadata.
     import {{ package_name }}.domain.items.models  # noqa: F401, PLC0415
+
+{%- endif %}
 
     engine = create_async_engine(postgres_url)
     async with engine.begin() as conn:

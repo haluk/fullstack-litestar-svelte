@@ -17,7 +17,7 @@ def test_exclude_patterns_are_anchored() -> None:
 
 def test_exclude_does_not_leak_via_substring() -> None:
     assert not any(re.search(p, "/admin/api/health") for p in AUTH_EXCLUDE)
-    assert not any(re.search(p, "/api/items") for p in AUTH_EXCLUDE)
+    assert not any(re.search(p, "/api/things") for p in AUTH_EXCLUDE)
     assert not any(re.search(p, "/api/me") for p in AUTH_EXCLUDE)
     assert any(re.search(p, "/api/health") for p in AUTH_EXCLUDE)
     assert not any(re.search(p, "/api/metrics") for p in AUTH_EXCLUDE)

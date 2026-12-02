@@ -5,8 +5,10 @@ SvelteKit + shadcn-svelte (bun, adapter-node, Tailwind v4). Talks to the backend
 ## Pages
 
 - `/` — landing page
+{%- if include_examples %}
 - `/dashboard` — stats, a 14-day activity chart and recent items from `GET /api/dashboard` (sign-in required)
 - `/items` — create and delete items (sign-in required)
+{%- endif %}
 
 ## Develop
 
@@ -49,7 +51,9 @@ SvelteKit server as a confidential client (`src/lib/server/oidc.ts`):
 - `src/hooks.server.ts` refreshes the access token before it expires and injects it as a Bearer
   header on server-side `/api` calls.
 - `POST /logout` clears the cookies and ends the Keycloak session.
+{%- if include_examples %}
 - `/items` is guarded and sends anonymous visitors through `/login`.
+{%- endif %}
 
 Configure with `KEYCLOAK_URL` (browser-facing), `KEYCLOAK_INTERNAL_URL` (optional, server-side),
 `KEYCLOAK_REALM`, `KEYCLOAK_CLIENT_ID` and `KEYCLOAK_CLIENT_SECRET`.

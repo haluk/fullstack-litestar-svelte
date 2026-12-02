@@ -50,7 +50,7 @@ async def test_cors_is_off_by_default(app_client) -> None:
 async def test_cors_allows_only_configured_origins(client_with) -> None:
     async with client_with(cors_origins=["https://app.example"]) as client:
         preflight = await client.options(
-            "/api/items",
+            "/api/me",
             headers={
                 "Origin": "https://app.example",
                 "Access-Control-Request-Method": "GET",

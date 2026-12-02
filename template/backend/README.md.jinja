@@ -29,7 +29,9 @@ uv run pytest -m "not integration"   # unit only
 ## Layout
 
 - `src/{{ package_name }}/domain/<area>/` — one module per domain (model, repository, service, schemas, controller, deps);
+{%- if include_examples %}
   `dashboard/` is a read-only aggregate over items
+{%- endif %}
 - `src/{{ package_name }}/lib/` — db, auth (Keycloak token verification, role guard),
   request_id (X-Request-ID middleware + log filter), observability (logging, request logging,
   CORS, rate limiting, Prometheus; each driven by a setting in `config.py`)

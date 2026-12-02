@@ -70,7 +70,7 @@ describe('oidc', () => {
 	});
 
 	it('only accepts same-site relative return paths', () => {
-		expect(safeReturnTo('/items')).toBe('/items');
+		expect(safeReturnTo('/account')).toBe('/account');
 		expect(safeReturnTo('//evil.com')).toBe('/');
 		expect(safeReturnTo('/\\evil.com')).toBe('/');
 		expect(safeReturnTo('https://evil.com')).toBe('/');
