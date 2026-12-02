@@ -11,8 +11,15 @@ def test_frontend_package_json_substitutes_name(render, tmp_path):
 def test_frontend_config_has_app_name(render, tmp_path):
     project = render(tmp_path)
     cfg = (project / "frontend" / "src" / "lib" / "config.ts").read_text()
-    assert 'APP_NAME = "Acme App"' in cfg
-    assert 'API_BASE = "/api"' in cfg
+    assert "APP_NAME = 'Acme App'" in cfg
+    assert "API_BASE = '/api'" in cfg
+
+
+def test_frontend_config_escapes_apostrophe_in_app_name(render, tmp_path):
+    # prettier's quote choice: double quotes when the name contains a single quote
+    project = render(tmp_path, project_name="Bob's App", project_slug="bobs-app")
+    cfg = (project / "frontend" / "src" / "lib" / "config.ts").read_text()
+    assert 'APP_NAME = "Bob\'s App"' in cfg
 
 
 def test_frontend_app_html_title(render, tmp_path):
@@ -75,6 +82,7 @@ def test_generated_frontend_installs_checks_builds(render, tmp_path):
 
     run(["install"])
     run(["run", "check"])
+    run(["run", "lint"])
     run(["run", "build"])
 
 

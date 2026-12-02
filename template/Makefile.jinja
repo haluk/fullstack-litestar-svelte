@@ -7,7 +7,7 @@ export
 .DEFAULT_GOAL := help
 
 .PHONY: help bootstrap db be-upgrade be-run fe-run dev up down prod prod-down \
-        migrate makemigration lint fmt check be-test fe-test test build
+        migrate makemigration lint fmt audit check be-test fe-test test build
 
 help: ## list available targets
 	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) \
@@ -65,9 +65,15 @@ makemigration: ## create a migration: make makemigration MESSAGE="your message"
 lint: ## lint backend + frontend
 	cd backend && uv run ruff check .
 	cd frontend && bun run check
+	cd frontend && bun run lint
 
-fmt: ## format backend
+fmt: ## format backend + frontend
 	cd backend && uv run ruff format .
+	cd frontend && bun run format
+
+audit: ## scan dependencies for known vulnerabilities
+	cd backend && uv audit --preview-features audit-command
+	cd frontend && bun audit
 
 check: ## run code quality tools on backend
 	@echo "Checking lock file consistency with 'pyproject.toml'"
@@ -77,7 +83,12 @@ check: ## run code quality tools on backend
 	@echo "Static type checking: Running ty"
 	cd backend && uv run ty check
 	@echo "Checking for obsolete dependencies: Running deptry"
-	cd backend && uv run deptry .
+	cd backend && uv run deptry src tests migrations
+	@echo "Linting frontend: Running prettier + eslint"
+	cd frontend && bun run lint
+	@echo "Scanning dependencies for known vulnerabilities"
+	cd backend && uv audit --preview-features audit-command
+	cd frontend && bun audit
 
 be-test: ## backend tests
 	cd backend && uv run python -m pytest --cov --cov-config=pyproject.toml --cov-report=xml tests

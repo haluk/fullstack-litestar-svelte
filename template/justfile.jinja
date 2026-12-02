@@ -62,9 +62,16 @@ makemigration message:
 lint:
 	cd backend && uv run ruff check .
 	cd frontend && bun run check
+	cd frontend && bun run lint
 
 fmt:
 	cd backend && uv run ruff format .
+	cd frontend && bun run format
+
+# scan dependencies for known vulnerabilities
+audit:
+	cd backend && uv audit --preview-features audit-command
+	cd frontend && bun audit
 
 # code quality tools
 check:
@@ -75,7 +82,12 @@ check:
 	@echo "Static type checking: Running ty"
 	cd backend && uv run ty check
 	@echo "Checking for obsolete dependencies: Running deptry"
-	cd backend && uv run deptry .
+	cd backend && uv run deptry src tests migrations
+	@echo "Linting frontend: Running prettier + eslint"
+	cd frontend && bun run lint
+	@echo "Scanning dependencies for known vulnerabilities"
+	cd backend && uv audit --preview-features audit-command
+	cd frontend && bun audit
 
 # tests
 be-test:

@@ -40,7 +40,7 @@ wired for docker compose + nginx deployment.
   hot-reloading api and web) and prod `compose.prod.yaml` (nginx in front of web, api and
   Keycloak at `/auth/`, with a dedicated Postgres for Keycloak). Multi-stage Dockerfiles.
 - **Tooling** — `justfile` and `Makefile` task runners, pytest (testcontainers), vitest,
-  Playwright full-stack e2e, ruff, ty, deptry, pre-commit, commitizen, and GitHub Actions CI.
+  Playwright full-stack e2e, ruff, ty, deptry, ESLint, Prettier, `uv audit` + `bun audit`, pre-commit, commitizen, and GitHub Actions CI.
 
 ## Usage
 

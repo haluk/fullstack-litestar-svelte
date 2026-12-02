@@ -20,8 +20,15 @@ function fakeCookies(initial: Record<string, string>) {
 }
 
 async function runHandle(cookies: ReturnType<typeof fakeCookies>, headers: HeadersInit = {}) {
-	const event = { cookies, locals: {} as App.Locals, request: new Request('http://x/', { headers }) } as any;
-	const response: Response = await handle({ event, resolve: async () => new Response('ok') } as any);
+	const event = {
+		cookies,
+		locals: {} as App.Locals,
+		request: new Request('http://x/', { headers })
+	} as any;
+	const response: Response = await handle({
+		event,
+		resolve: async () => new Response('ok')
+	} as any);
 	return Object.assign(event.locals as App.Locals, { response });
 }
 
@@ -54,8 +61,14 @@ describe('handle', () => {
 	});
 
 	it('signs out locally when the refresh fails', async () => {
-		vi.stubGlobal('fetch', vi.fn(async () => new Response('', { status: 400 })));
-		const cookies = fakeCookies({ access_token: jwt({ exp: inSeconds(-10) }), refresh_token: 'r1' });
+		vi.stubGlobal(
+			'fetch',
+			vi.fn(async () => new Response('', { status: 400 }))
+		);
+		const cookies = fakeCookies({
+			access_token: jwt({ exp: inSeconds(-10) }),
+			refresh_token: 'r1'
+		});
 		const locals = await runHandle(cookies);
 		expect(locals.token).toBeUndefined();
 		expect(cookies.jar.size).toBe(0);
@@ -83,7 +96,11 @@ describe('request id', () => {
 			return new Response('{}');
 		}) as any;
 		const req = new Request('https://app.example.com/api/items');
-		await handleFetch({ event: makeEvent('https://app.example.com', 'tok', 'rid-1'), request: req, fetch: fetchSpy } as any);
+		await handleFetch({
+			event: makeEvent('https://app.example.com', 'tok', 'rid-1'),
+			request: req,
+			fetch: fetchSpy
+		} as any);
 		expect(seen!.headers.get('X-Request-ID')).toBe('rid-1');
 	});
 });
@@ -97,7 +114,11 @@ describe('handleFetch', () => {
 			return new Response('{}');
 		}) as any;
 		const req = new Request('https://app.example.com/api/items');
-		await handleFetch({ event: makeEvent('https://app.example.com', 'tok'), request: req, fetch: fetchSpy } as any);
+		await handleFetch({
+			event: makeEvent('https://app.example.com', 'tok'),
+			request: req,
+			fetch: fetchSpy
+		} as any);
 		expect(seen!.url).toBe('http://api:8000/api/items');
 		expect(seen!.headers.get('Authorization')).toBe('Bearer tok');
 		delete process.env.INTERNAL_API_URL;
@@ -110,7 +131,11 @@ describe('handleFetch', () => {
 			return new Response('{}');
 		}) as any;
 		const req = new Request('https://app.example.com/api/items');
-		await handleFetch({ event: makeEvent('https://app.example.com'), request: req, fetch: fetchSpy } as any);
+		await handleFetch({
+			event: makeEvent('https://app.example.com'),
+			request: req,
+			fetch: fetchSpy
+		} as any);
 		expect(seen!.url).toBe('https://app.example.com/api/items');
 	});
 });

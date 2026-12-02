@@ -23,6 +23,15 @@ bunx playwright install chromium   # once (`just bootstrap` does this)
 bun run test:e2e    # Playwright smoke (builds + previews)
 ```
 
+## Lint & format
+
+```bash
+bun run check       # svelte-check (types)
+bun run lint        # prettier --check + eslint
+bun run format      # prettier --write
+bun audit           # known vulnerabilities in dependencies
+```
+
 ## Build
 
 ```bash

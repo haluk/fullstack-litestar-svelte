@@ -52,6 +52,15 @@ just fe-run     # frontend -> http://localhost:{{ frontend_port }}  (in a second
 Prefer a local Postgres over docker? Set `DATABASE_URL` in `.env` to point at it and skip
 `just db`.
 
+## Quality checks
+
+```bash
+just lint       # ruff + svelte-check + prettier + eslint
+just fmt        # ruff format + prettier --write
+just audit      # uv audit + bun audit (known vulnerabilities)
+just check      # everything above plus ty, deptry and lockfile consistency
+```
+
 ## Authentication (Keycloak)
 
 All sign-in happens in Keycloak; the app has no passwords or user table of its own.

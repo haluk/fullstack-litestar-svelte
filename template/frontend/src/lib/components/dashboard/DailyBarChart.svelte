@@ -96,7 +96,9 @@
 			style:left="{cx(active)}px"
 			style:top="{y(d.count) - 8}px"
 		>
-			<div class="text-muted-foreground">{fmtDay(d.day, { weekday: 'short', month: 'short', day: 'numeric' })}</div>
+			<div class="text-muted-foreground">
+				{fmtDay(d.day, { weekday: 'short', month: 'short', day: 'numeric' })}
+			</div>
 			<div class="font-medium">{d.count} {d.count === 1 ? 'item' : 'items'}</div>
 		</div>
 	{/if}

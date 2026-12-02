@@ -33,17 +33,21 @@
 	];
 </script>
 
-<section class="relative isolate overflow-hidden rounded-2xl border px-6 py-20 text-center sm:py-28">
+<section
+	class="relative isolate overflow-hidden rounded-2xl border px-6 py-20 text-center sm:py-28"
+>
 	<div
 		class="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top,var(--color-muted),transparent_70%)]"
 		aria-hidden="true"
 	></div>
 	<div
-		class="absolute inset-0 -z-10 bg-[linear-gradient(to_right,var(--color-border)_1px,transparent_1px),linear-gradient(to_bottom,var(--color-border)_1px,transparent_1px)] bg-[size:40px_40px] opacity-40 [mask-image:radial-gradient(ellipse_at_center,black,transparent_75%)]"
+		class="absolute inset-0 -z-10 bg-[linear-gradient(to_right,var(--color-border)_1px,transparent_1px),linear-gradient(to_bottom,var(--color-border)_1px,transparent_1px)] [mask-image:radial-gradient(ellipse_at_center,black,transparent_75%)] bg-[size:40px_40px] opacity-40"
 		aria-hidden="true"
 	></div>
 
-	<span class="inline-flex items-center gap-2 rounded-full border bg-background px-3 py-1 text-xs text-muted-foreground">
+	<span
+		class="inline-flex items-center gap-2 rounded-full border bg-background px-3 py-1 text-xs text-muted-foreground"
+	>
 		<span class="size-1.5 rounded-full bg-emerald-500" aria-hidden="true"></span>
 		Litestar · SvelteKit · Keycloak
 	</span>
@@ -51,8 +55,8 @@
 		Welcome to {APP_NAME}
 	</h1>
 	<p class="mx-auto mt-5 max-w-xl text-lg text-pretty text-muted-foreground">
-		Everything you need to go from idea to production: secure sign-in, a typed API and a
-		dashboard wired to real data.
+		Everything you need to go from idea to production: secure sign-in, a typed API and a dashboard
+		wired to real data.
 	</p>
 	<div class="mt-8 flex flex-wrap justify-center gap-3">
 		{#if data.user}
@@ -70,7 +74,9 @@
 
 <section class="mt-16">
 	<h2 class="text-center text-2xl font-semibold tracking-tight">Built on a solid foundation</h2>
-	<p class="mt-2 text-center text-muted-foreground">Sensible defaults, so you can focus on your product.</p>
+	<p class="mt-2 text-center text-muted-foreground">
+		Sensible defaults, so you can focus on your product.
+	</p>
 	<div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
 		{#each features as feature (feature.title)}
 			<Card.Root class="transition-shadow hover:shadow-md">
@@ -86,7 +92,9 @@
 	</div>
 </section>
 
-<section class="mt-16 flex flex-col items-center gap-4 rounded-2xl bg-primary px-6 py-12 text-center text-primary-foreground">
+<section
+	class="mt-16 flex flex-col items-center gap-4 rounded-2xl bg-primary px-6 py-12 text-center text-primary-foreground"
+>
 	<h2 class="text-2xl font-semibold tracking-tight">Ready when you are</h2>
 	<p class="max-w-md opacity-80">Sign in to see the dashboard update as you add items.</p>
 	<Button href="/dashboard" variant="secondary" size="lg">Go to dashboard</Button>

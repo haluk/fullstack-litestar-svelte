@@ -1,2 +1,7 @@
-export const APP_NAME = "{{ project_name }}";
-export const API_BASE = "/api";
+{%- set name = project_name | replace("\\", "\\\\") -%}
+{%- if "'" in name and '"' not in name -%}
+export const APP_NAME = "{{ name }}";
+{%- else -%}
+export const APP_NAME = '{{ name | replace("'", "\\'") }}';
+{%- endif %}
+export const API_BASE = '/api';

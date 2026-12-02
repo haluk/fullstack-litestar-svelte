@@ -1,0 +1,12 @@
+# Package managers
+bun.lock
+package-lock.json
+pnpm-lock.yaml
+yarn.lock
+
+# Generated / build output
+/.svelte-kit
+/build
+/test-results
+/playwright-report
+/static

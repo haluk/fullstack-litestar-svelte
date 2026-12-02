@@ -69,7 +69,8 @@ export const handleFetch: HandleFetch = async ({ event, request, fetch }) => {
 		target = new Request(internal + request.url.slice(event.url.origin.length), request);
 	}
 
-	const isApi = target.url.startsWith(apiPrefix) || internal && target.url.startsWith(internal + '/api/');
+	const isApi =
+		target.url.startsWith(apiPrefix) || (internal && target.url.startsWith(internal + '/api/'));
 
 	if (isApi && event.locals.requestId) {
 		target.headers.set('X-Request-ID', event.locals.requestId);

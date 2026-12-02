@@ -19,7 +19,8 @@ jobs:
       - run: uv run ruff check .
       - run: uv run ruff format --check .
       - run: uv run ty check
-      - run: uv run deptry .
+      - run: uv run deptry src tests migrations
+      - run: uv audit --preview-features audit-command
       # integration tests start their own Postgres via testcontainers (Docker is on the runner)
       - run: uv run pytest --cov --cov-report=term
 
@@ -33,6 +34,8 @@ jobs:
       - uses: oven-sh/setup-bun@v2
       - run: bun install
       - run: bun run check
+      - run: bun run lint
+      - run: bun audit
       - run: bun run test:unit
       - run: bun run build
 

@@ -46,7 +46,13 @@
 </div>
 
 <div class="mt-8 grid gap-4 md:grid-cols-3">
-	<StatTile label="Total items" value={fmt.format(s.total_items)} icon={Package} hint="All time" hero />
+	<StatTile
+		label="Total items"
+		value={fmt.format(s.total_items)}
+		icon={Package}
+		hint="All time"
+		hero
+	/>
 	<StatTile
 		label="Added this week"
 		value={fmt.format(s.created_last_7_days)}
@@ -77,8 +83,10 @@
 							? 'bg-muted font-medium'
 							: 'text-muted-foreground hover:text-foreground'}"
 						aria-pressed={view === v}
-						onclick={() => (view = v)}>{v}</button
+						onclick={() => (view = v)}
 					>
+						{v}
+					</button>
 				{/each}
 			</div>
 		</Card.Header>
@@ -89,7 +97,9 @@
 				<div class="max-h-[260px] overflow-y-auto">
 					<Table.Root>
 						<Table.Header>
-							<Table.Row><Table.Head>Day</Table.Head><Table.Head class="text-right">Items</Table.Head></Table.Row>
+							<Table.Row>
+								<Table.Head>Day</Table.Head><Table.Head class="text-right">Items</Table.Head>
+							</Table.Row>
 						</Table.Header>
 						<Table.Body>
 							{#each [...s.daily].reverse() as d (d.day)}
@@ -112,7 +122,9 @@
 		</Card.Header>
 		<Card.Content>
 			{#if s.recent.length === 0}
-				<div class="flex flex-col items-center gap-3 rounded-lg border border-dashed py-10 text-center">
+				<div
+					class="flex flex-col items-center gap-3 rounded-lg border border-dashed py-10 text-center"
+				>
 					<Package class="size-8 text-muted-foreground" />
 					<p class="text-sm text-muted-foreground">No items yet.</p>
 					<Button href="/items" size="sm" variant="outline">Create your first item</Button>
@@ -123,7 +135,9 @@
 						<li class="flex items-center justify-between gap-4 py-3">
 							<div class="min-w-0">
 								<p class="truncate text-sm font-medium">{item.name}</p>
-								<p class="truncate text-xs text-muted-foreground">{item.description ?? 'No description'}</p>
+								<p class="truncate text-xs text-muted-foreground">
+									{item.description ?? 'No description'}
+								</p>
 							</div>
 							<span class="shrink-0 text-xs text-muted-foreground">{fmtDate(item.created_at)}</span>
 						</li>

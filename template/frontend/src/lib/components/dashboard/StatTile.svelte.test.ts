@@ -5,7 +5,13 @@ import StatTile from './StatTile.svelte';
 
 describe('StatTile', () => {
 	it('shows the value and a signed delta with its period', () => {
-		render(StatTile, { label: 'Added this week', value: '12', icon: Package, delta: 3, deltaLabel: 'vs. previous 7 days' });
+		render(StatTile, {
+			label: 'Added this week',
+			value: '12',
+			icon: Package,
+			delta: 3,
+			deltaLabel: 'vs. previous 7 days'
+		});
 		expect(screen.getByText('Added this week')).toBeInTheDocument();
 		expect(screen.getByText('12')).toBeInTheDocument();
 		expect(screen.getByText('+3')).toBeInTheDocument();

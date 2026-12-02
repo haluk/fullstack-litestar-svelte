@@ -30,7 +30,11 @@
 		<Icon class="size-4 text-muted-foreground" />
 	</Card.Header>
 	<Card.Content>
-		<p class={hero ? 'text-5xl font-semibold tracking-tight' : 'text-3xl font-semibold tracking-tight'}>
+		<p
+			class={hero
+				? 'text-5xl font-semibold tracking-tight'
+				: 'text-3xl font-semibold tracking-tight'}
+		>
 			{value}
 		</p>
 		{#if delta !== undefined}

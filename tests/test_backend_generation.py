@@ -90,7 +90,7 @@ def test_rendered_backend_passes_static_checks(render, tmp_path):
     _run_checked([uv, "run", "ruff", "check", "."], backend)
     _run_checked([uv, "run", "ruff", "format", "--check", "."], backend)
     _run_checked([uv, "run", "ty", "check"], backend)
-    _run_checked([uv, "run", "deptry", "."], backend)
+    _run_checked([uv, "run", "deptry", "src", "tests", "migrations"], backend)
 
 
 def test_migrations_env_is_templatized(render, tmp_path):

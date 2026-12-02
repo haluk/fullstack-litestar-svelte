@@ -79,9 +79,6 @@ exclude = ["migrations/versions"]
 # promote the default warnings that usually signal real bugs
 possibly-unresolved-reference = "error"
 
-[tool.deptry]
-known_first_party = ["{{ package_name }}"]
-
 [tool.deptry.per_rule_ignores]
 DEP002 = ["asyncpg"]  # loaded by SQLAlchemy from the DATABASE_URL driver name
 
