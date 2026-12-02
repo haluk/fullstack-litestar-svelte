@@ -385,7 +385,7 @@ def test_runtime_images_are_hardened(render, tmp_path):
         runtime = path.read_text().split("AS runtime", 1)[1]
         assert "apt-get update && apt-get upgrade -y" in runtime, path
     backend = (project / "backend" / "Dockerfile").read_text().split("AS runtime", 1)[1]
-    assert "pip uninstall -y pip" in backend
+    assert "pip uninstall -y pip setuptools wheel" in backend
     frontend = (project / "frontend" / "Dockerfile").read_text().split("AS runtime", 1)[1]
     for tool in ("npm", "corepack"):
         assert f"/usr/local/lib/node_modules/{tool}" in frontend
