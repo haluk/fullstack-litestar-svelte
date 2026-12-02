@@ -1,4 +1,4 @@
-# copier-uv-fullstack
+# fullstack-litestar-svelte
 
 [![Copier](https://img.shields.io/badge/Copier-ocopied-success)](https://copier.readthedocs.io/)
 [![License](https://img.shields.io/github/license/haluk/fullstack-litestar-svelte)](https://github.com/haluk/fullstack-litestar-svelte/blob/main/LICENSE)

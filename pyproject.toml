@@ -1,5 +1,5 @@
 [project]
-name = "copier-uv-fullstack"
+name = "fullstack-litestar-svelte"
 version = "1.0.0"
 description = "Copier template for full-stack Litestar + SvelteKit monorepos"
 readme = "README.md"
