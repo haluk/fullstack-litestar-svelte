@@ -377,3 +377,17 @@ def test_scan_recipe(render, tmp_path):
     if make:
         r = subprocess.run([make, "help"], cwd=project, check=False, capture_output=True, text=True)
         assert "scan" in r.stdout.split(), r.stdout
+
+
+def test_runtime_images_are_hardened(render, tmp_path):
+    project = render(tmp_path)
+    for path in (project / "backend" / "Dockerfile", project / "frontend" / "Dockerfile"):
+        runtime = path.read_text().split("AS runtime", 1)[1]
+        assert "apt-get update && apt-get upgrade -y" in runtime, path
+    backend = (project / "backend" / "Dockerfile").read_text().split("AS runtime", 1)[1]
+    assert "pip uninstall -y pip" in backend
+    frontend = (project / "frontend" / "Dockerfile").read_text().split("AS runtime", 1)[1]
+    for tool in ("npm", "corepack"):
+        assert f"/usr/local/lib/node_modules/{tool}" in frontend
+    for tool in ("npm", "npx", "corepack"):
+        assert f"/usr/local/bin/{tool}" in frontend

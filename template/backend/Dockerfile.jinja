@@ -11,7 +11,10 @@ RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --locked --no-editable
 
 FROM python:{{ python_version }}-slim AS runtime
-RUN useradd -m app
+# patch OS packages; drop pip (the app runs from /app/.venv and needs no installer at runtime)
+RUN apt-get update && apt-get upgrade -y && rm -rf /var/lib/apt/lists/* \
+    && python -m pip uninstall -y pip \
+    && useradd -m app
 COPY --from=builder --chown=app:app /app/.venv /app/.venv
 COPY --from=builder --chown=app:app /app/migrations /app/migrations
 WORKDIR /app

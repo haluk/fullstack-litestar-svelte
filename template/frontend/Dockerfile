@@ -12,7 +12,11 @@ COPY package.json bun.lock ./
 RUN bun install --frozen-lockfile --production
 
 FROM node:26-slim AS runtime
-RUN useradd -m app
+# patch OS packages; `node build` needs no npm/npx/corepack
+RUN apt-get update && apt-get upgrade -y && rm -rf /var/lib/apt/lists/* \
+    && rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
+              /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack \
+    && useradd -m app
 WORKDIR /app
 COPY --from=build --chown=app:app /app/build ./build
 COPY --from=prod-deps --chown=app:app /app/node_modules ./node_modules
