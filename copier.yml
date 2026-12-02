@@ -143,6 +143,10 @@ bootstrap:
 
 _tasks:
   - "git init -q"
+  - command: "uv lock"
+    working_directory: "backend"
+  - command: "bun install --lockfile-only"
+    working_directory: "frontend"
   - command: "uv sync"
     working_directory: "backend"
     when: "{{ bootstrap }}"

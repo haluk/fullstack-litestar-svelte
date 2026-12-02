@@ -6,7 +6,7 @@ from pathlib import Path
 def test_backend_dockerfile_renders(render, tmp_path):
     project = render(tmp_path)
     df = (project / "backend" / "Dockerfile").read_text()
-    assert "uv sync --no-editable" in df
+    assert "uv sync --locked --no-editable" in df
     assert 'CMD ["litestar", "run"' in df
 
 
@@ -16,8 +16,7 @@ def test_backend_image_builds(render, tmp_path):
     uv = shutil.which("uv")
     docker = shutil.which("docker")
     assert uv and docker, "uv and docker required"
-    # produce uv.lock (Dockerfile needs it), then build
-    subprocess.run([uv, "lock"], cwd=backend, check=True, capture_output=True)
+    assert (backend / "uv.lock").exists()
     r = subprocess.run(
         [docker, "build", "-t", "acme-app-api:test", "."],
         cwd=backend,
@@ -31,16 +30,31 @@ def test_backend_image_builds(render, tmp_path):
         )
 
 
-def test_backend_image_builds_without_lockfile(render, tmp_path):
-    # Regression guard: default generation ships no uv.lock (bootstrap=false), so the
-    # prod Dockerfile must build without one already present (uv resolves on the fly).
+def test_lockfiles_generated(render, tmp_path):
+    project = render(tmp_path)
+    assert (project / "backend" / "uv.lock").is_file()
+    assert (project / "frontend" / "bun.lock").is_file()
+
+
+def test_dockerfiles_require_lockfiles(render, tmp_path):
+    project = render(tmp_path)
+    backend = (project / "backend" / "Dockerfile").read_text()
+    assert "uv.lock*" not in backend
+    assert "COPY pyproject.toml uv.lock ./" in backend
+    assert "uv sync --locked" in backend
+    frontend = (project / "frontend" / "Dockerfile").read_text()
+    assert "|| bun install" not in frontend
+    assert "bun.lock*" not in frontend
+
+
+def test_backend_image_builds_with_lockfile(render, tmp_path):
     project = render(tmp_path)
     backend = project / "backend"
     docker = shutil.which("docker")
     assert docker, "docker required"
-    assert not (backend / "uv.lock").exists()
+    assert (backend / "uv.lock").exists()
     r = subprocess.run(
-        [docker, "build", "-t", "acme-app-api:nolock-test", "."],
+        [docker, "build", "-t", "acme-app-api:lock-test", "."],
         cwd=backend,
         check=False,
         capture_output=True,
@@ -48,7 +62,7 @@ def test_backend_image_builds_without_lockfile(render, tmp_path):
     )
     if r.returncode != 0:
         raise AssertionError(
-            f"docker build (backend, no lockfile) failed:\n{r.stdout[-3000:]}\n{r.stderr[-3000:]}"
+            f"docker build (backend, with lockfile) failed:\n{r.stdout[-3000:]}\n{r.stderr[-3000:]}"
         )
 
 
@@ -64,7 +78,7 @@ def test_frontend_image_builds(render, tmp_path):
     docker = shutil.which("docker")
     bun = shutil.which("bun")
     assert docker and bun
-    subprocess.run([bun, "install"], cwd=fe, check=True, capture_output=True)
+    assert (fe / "bun.lock").exists()
     r = subprocess.run(
         [docker, "build", "-t", "acme-app-web:test", "."],
         cwd=fe,

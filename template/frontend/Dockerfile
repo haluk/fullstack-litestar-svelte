@@ -1,15 +1,15 @@
 # syntax=docker/dockerfile:1
 FROM oven/bun:1.4-slim AS build
 WORKDIR /app
-COPY package.json bun.lock* ./
-RUN bun install --frozen-lockfile || bun install
+COPY package.json bun.lock ./
+RUN bun install --frozen-lockfile
 COPY . .
 RUN bun run build
 
 FROM oven/bun:1.4-slim AS prod-deps
 WORKDIR /app
-COPY package.json bun.lock* ./
-RUN bun install --frozen-lockfile --production || bun install --production
+COPY package.json bun.lock ./
+RUN bun install --frozen-lockfile --production
 
 FROM node:26-slim AS runtime
 RUN useradd -m app

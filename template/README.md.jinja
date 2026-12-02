@@ -19,6 +19,10 @@ Full-stack monorepo generated from [fullstack-litestar-svelte](https://github.co
 └── Makefile     # same tasks for `make` users
 ```
 
+> Generating this project resolves and commits-ready lockfiles (`backend/uv.lock`,
+> `frontend/bun.lock`), so `copier copy` needs network access. Commit both files; CI and
+> the Dockerfiles require them.
+
 > Every `just <task>` below has an identical `make <task>` target — use whichever you prefer.
 
 ## Getting started
@@ -42,7 +46,7 @@ Runs the backend and frontend directly on your host against a dockerized Postgre
 `/api` to the local backend.
 
 ```bash
-just bootstrap  # uv sync + bun install + Playwright's Chromium (once)
+just bootstrap  # uv sync --locked + bun install --frozen-lockfile + Playwright's Chromium (once)
 just db         # start only Postgres + Keycloak in docker
 just be-upgrade # apply migrations to the local db (once, and after new migrations)
 just be-run     # backend  -> http://localhost:{{ backend_port }}
