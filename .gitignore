@@ -10,3 +10,6 @@ dist/
 # Test render output
 .copier-render/
 .dev-render/
+
+# superpowers plan workspaces (agent scratch)
+.superpowers/
