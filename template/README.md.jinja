@@ -62,6 +62,7 @@ Prefer a local Postgres over docker? Set `DATABASE_URL` in `.env` to point at it
 just lint       # ruff + svelte-check + prettier + eslint
 just fmt        # ruff format + prettier --write
 just audit      # uv audit + bun audit (known vulnerabilities)
+just scan       # build both images; Trivy image + config scan (needs Docker)
 just check      # everything above plus ty, deptry and lockfile consistency
 ```
 

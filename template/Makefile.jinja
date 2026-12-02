@@ -7,7 +7,7 @@ export
 .DEFAULT_GOAL := help
 
 .PHONY: help bootstrap db be-upgrade be-run fe-run dev up down prod prod-down \
-        migrate makemigration lint fmt audit check be-test fe-test test build
+        migrate makemigration lint fmt audit scan check be-test fe-test test build
 
 help: ## list available targets
 	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) \
@@ -74,6 +74,13 @@ fmt: ## format backend + frontend
 audit: ## scan dependencies for known vulnerabilities
 	cd backend && uv audit --preview-features audit-command
 	cd frontend && bun audit
+
+scan: ## build both images and scan them + the project config with Trivy (fixable HIGH/CRITICAL fail)
+	docker build -t {{ project_slug }}-api:scan backend
+	docker build -t {{ project_slug }}-web:scan frontend
+	docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$(CURDIR)":/src -w /src aquasec/trivy:0.77.0 image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 {{ project_slug }}-api:scan
+	docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$(CURDIR)":/src -w /src aquasec/trivy:0.77.0 image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 {{ project_slug }}-web:scan
+	docker run --rm -v "$(CURDIR)":/src -w /src aquasec/trivy:0.77.0 config --severity HIGH,CRITICAL --exit-code 1 /src
 
 check: ## run code quality tools on backend
 	@echo "Checking lock file consistency with 'pyproject.toml'"

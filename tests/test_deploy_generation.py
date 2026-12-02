@@ -340,3 +340,40 @@ def test_copier_bootstrap_task_matches_just_bootstrap():
         "working_directory": "frontend",
         "when": "{{ bootstrap }}",
     } in tasks
+
+
+def test_ci_scans_images_with_trivy(render, tmp_path):
+    import yaml
+
+    project = render(tmp_path)
+    ci = yaml.safe_load((project / ".github" / "workflows" / "ci.yml").read_text())
+    job = ci["jobs"]["images"]
+    steps = job["steps"]
+    runs = " ".join(s.get("run", "") for s in steps)
+    assert "backend" in runs
+    assert "frontend" in runs
+    trivy = [s for s in steps if s.get("uses", "").startswith("aquasecurity/trivy-action@")]
+    assert trivy
+    assert all(s["uses"] == "aquasecurity/trivy-action@0.36.0" for s in trivy)
+    image_scans = [s for s in trivy if s["with"].get("scan-type", "image") == "image"]
+    assert len(image_scans) == 2
+    for s in image_scans:
+        assert s["with"]["severity"] == "HIGH,CRITICAL"
+        assert s["with"]["ignore-unfixed"] is True
+        assert s["with"]["exit-code"] == "1"
+    assert any(s["with"].get("scan-type") == "config" for s in trivy)
+
+
+def test_scan_recipe(render, tmp_path):
+    project = render(tmp_path)
+    assert (project / ".trivyignore").is_file()
+    just = shutil.which("just")
+    if just:
+        r = subprocess.run(
+            [just, "--list"], cwd=project, check=False, capture_output=True, text=True
+        )
+        assert "scan" in r.stdout.split(), r.stdout
+    make = shutil.which("make")
+    if make:
+        r = subprocess.run([make, "help"], cwd=project, check=False, capture_output=True, text=True)
+        assert "scan" in r.stdout.split(), r.stdout

@@ -73,6 +73,14 @@ audit:
 	cd backend && uv audit --preview-features audit-command
 	cd frontend && bun audit
 
+# build both images and scan them (and the project config) with Trivy; fails on fixable HIGH/CRITICAL findings
+scan:
+	docker build -t {{ project_slug }}-api:scan backend
+	docker build -t {{ project_slug }}-web:scan frontend
+	docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$(pwd)":/src -w /src aquasec/trivy:0.77.0 image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 {{ project_slug }}-api:scan
+	docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$(pwd)":/src -w /src aquasec/trivy:0.77.0 image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 {{ project_slug }}-web:scan
+	docker run --rm -v "$(pwd)":/src -w /src aquasec/trivy:0.77.0 config --severity HIGH,CRITICAL --exit-code 1 /src
+
 # code quality tools
 check:
 	@echo "Checking lock file consistency with 'pyproject.toml'"

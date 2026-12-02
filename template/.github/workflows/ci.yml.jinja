@@ -39,6 +39,34 @@ jobs:
       - run: bun run test:unit
       - run: bun run build
 
+  images:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -t {{ project_slug }}-api:scan backend
+      - run: docker build -t {{ project_slug }}-web:scan frontend
+      - name: Scan backend image
+        uses: aquasecurity/trivy-action@0.36.0
+        with:
+          image-ref: {{ project_slug }}-api:scan
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+      - name: Scan frontend image
+        uses: aquasecurity/trivy-action@0.36.0
+        with:
+          image-ref: {{ project_slug }}-web:scan
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+      - name: Scan configuration (Dockerfiles, compose, workflows)
+        uses: aquasecurity/trivy-action@0.36.0
+        with:
+          scan-type: config
+          scan-ref: .
+          severity: HIGH,CRITICAL
+          exit-code: "1"
+
   e2e:
     runs-on: ubuntu-latest
     needs: [backend, frontend]

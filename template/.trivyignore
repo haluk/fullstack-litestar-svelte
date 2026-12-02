@@ -1,0 +1,4 @@
+# Trivy ignore list. Add one CVE id per line, each with a comment saying why it is accepted.
+# Example:
+#   # CVE-2024-00000: not reachable, only used at build time
+#   CVE-2024-00000
