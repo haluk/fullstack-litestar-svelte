@@ -1,6 +1,7 @@
 import re
 import time
 from types import SimpleNamespace
+from typing import Any, cast
 
 import pytest
 from cryptography.hazmat.primitives.asymmetric import rsa
@@ -29,8 +30,13 @@ def test_settings_split_public_issuer_from_internal_jwks_url() -> None:
         keycloak_realm="demo",
     )
     assert settings.keycloak_issuer == "http://localhost:8080/realms/demo"
-    assert settings.keycloak_jwks_url == "http://keycloak:8080/realms/demo/protocol/openid-connect/certs"
-    assert Settings(keycloak_url="http://kc", keycloak_realm="demo").keycloak_jwks_url.startswith("http://kc/")
+    assert (
+        settings.keycloak_jwks_url
+        == "http://keycloak:8080/realms/demo/protocol/openid-connect/certs"
+    )
+    assert Settings(keycloak_url="http://kc", keycloak_realm="demo").keycloak_jwks_url.startswith(
+        "http://kc/"
+    )
 
 
 def test_verifier_accepts_valid_token(token_verifier, make_token) -> None:
@@ -40,7 +46,9 @@ def test_verifier_accepts_valid_token(token_verifier, make_token) -> None:
 
 
 async def test_me_returns_keycloak_user(app_client, auth_headers) -> None:
-    resp = await app_client.get("/api/me", headers=auth_headers(realm_access={"roles": ["user", "admin"]}))
+    resp = await app_client.get(
+        "/api/me", headers=auth_headers(realm_access={"roles": ["user", "admin"]})
+    )
     assert resp.status_code == 200
     assert resp.json() == {
         "sub": "user-123",
@@ -53,8 +61,12 @@ async def test_me_returns_keycloak_user(app_client, auth_headers) -> None:
 
 async def test_missing_or_malformed_header_is_rejected(app_client) -> None:
     assert (await app_client.get("/api/me")).status_code == 401
-    assert (await app_client.get("/api/me", headers={"Authorization": "Basic abc"})).status_code == 401
-    assert (await app_client.get("/api/me", headers={"Authorization": "Bearer not-a-jwt"})).status_code == 401
+    assert (
+        await app_client.get("/api/me", headers={"Authorization": "Basic abc"})
+    ).status_code == 401
+    assert (
+        await app_client.get("/api/me", headers={"Authorization": "Bearer not-a-jwt"})
+    ).status_code == 401
 
 
 async def test_rejects_untrusted_tokens(app_client, make_token) -> None:
@@ -76,6 +88,7 @@ def test_requires_realm_role_guard() -> None:
     admin = KeycloakUser(sub="1", username="a", roles=["user", "admin"])
     plain = KeycloakUser(sub="2", username="b", roles=["user"])
 
-    guard(SimpleNamespace(user=admin), None)  # type: ignore[arg-type]
+    # Guards only read `connection.user`; a namespace stands in for the real objects.
+    guard(cast(Any, SimpleNamespace(user=admin)), cast(Any, None))
     with pytest.raises(PermissionDeniedException):
-        guard(SimpleNamespace(user=plain), None)  # type: ignore[arg-type]
+        guard(cast(Any, SimpleNamespace(user=plain)), cast(Any, None))

@@ -2,6 +2,7 @@
 
 Usage: uv run python scripts/render-sample.py [DEST]   (default: ./.dev-render)
 """
+
 import sys
 from pathlib import Path
 
@@ -19,8 +20,13 @@ ANSWERS = {
 def main() -> None:
     dest = sys.argv[1] if len(sys.argv) > 1 else str(ROOT / ".dev-render")
     copier.run_copy(
-        str(ROOT), dest, data=ANSWERS,
-        defaults=True, unsafe=True, overwrite=True, quiet=True,
+        str(ROOT),
+        dest,
+        data=ANSWERS,
+        defaults=True,
+        unsafe=True,
+        overwrite=True,
+        quiet=True,
         # render the working tree (incl. uncommitted edits), not the latest release tag
         vcs_ref="HEAD",
     )

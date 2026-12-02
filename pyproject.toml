@@ -8,16 +8,25 @@ dependencies = []
 
 [dependency-groups]
 dev = [
-    "commitizen>=4.19.3",
+    "commitizen>=4.20.1",
     "copier>=9.19.1",
     "pre-commit>=4.7.0",
     "pytest>=9.2.0",
-    "pyyaml>=6.0.3",
+    "pyyaml>=6.0.4",
 ]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra"
+
+[tool.ruff]
+target-version = "py314"
+line-length = 100
+
+[tool.ruff.lint]
+# Explicit rule set: ruff's defaults change between releases, the gate shouldn't.
+select = ["E", "W", "F", "I", "UP", "B", "SIM", "C4", "PT", "RUF", "PLW1510"]
+ignore = ["E501", "PT018"]
 
 [tool.commitizen]
 name = "cz_conventional_commits"

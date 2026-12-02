@@ -1,4 +1,7 @@
 """Litestar application factory."""
+
+from __future__ import annotations
+
 from typing import Any
 
 from litestar import Litestar, Request, Router, get
@@ -44,7 +47,9 @@ def create_app(
 ) -> Litestar:
     settings = settings or get_settings()
     route_handlers: list[ControllerRouterHandler] = [
-        Router(path="/api", route_handlers=[health, db_check, me, ItemController, DashboardController])
+        Router(
+            path="/api", route_handlers=[health, db_check, me, ItemController, DashboardController]
+        )
     ]
     metrics = prometheus_config(settings)
     if metrics:

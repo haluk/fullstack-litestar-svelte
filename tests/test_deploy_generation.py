@@ -20,10 +20,15 @@ def test_backend_image_builds(render, tmp_path):
     subprocess.run([uv, "lock"], cwd=backend, check=True, capture_output=True)
     r = subprocess.run(
         [docker, "build", "-t", "acme-app-api:test", "."],
-        cwd=backend, capture_output=True, text=True,
+        cwd=backend,
+        check=False,
+        capture_output=True,
+        text=True,
     )
     if r.returncode != 0:
-        raise AssertionError(f"docker build (backend) failed:\n{r.stdout[-3000:]}\n{r.stderr[-3000:]}")
+        raise AssertionError(
+            f"docker build (backend) failed:\n{r.stdout[-3000:]}\n{r.stderr[-3000:]}"
+        )
 
 
 def test_backend_image_builds_without_lockfile(render, tmp_path):
@@ -36,10 +41,15 @@ def test_backend_image_builds_without_lockfile(render, tmp_path):
     assert not (backend / "uv.lock").exists()
     r = subprocess.run(
         [docker, "build", "-t", "acme-app-api:nolock-test", "."],
-        cwd=backend, capture_output=True, text=True,
+        cwd=backend,
+        check=False,
+        capture_output=True,
+        text=True,
     )
     if r.returncode != 0:
-        raise AssertionError(f"docker build (backend, no lockfile) failed:\n{r.stdout[-3000:]}\n{r.stderr[-3000:]}")
+        raise AssertionError(
+            f"docker build (backend, no lockfile) failed:\n{r.stdout[-3000:]}\n{r.stderr[-3000:]}"
+        )
 
 
 def test_frontend_dockerfile_renders(render, tmp_path):
@@ -57,10 +67,15 @@ def test_frontend_image_builds(render, tmp_path):
     subprocess.run([bun, "install"], cwd=fe, check=True, capture_output=True)
     r = subprocess.run(
         [docker, "build", "-t", "acme-app-web:test", "."],
-        cwd=fe, capture_output=True, text=True,
+        cwd=fe,
+        check=False,
+        capture_output=True,
+        text=True,
     )
     if r.returncode != 0:
-        raise AssertionError(f"docker build (frontend) failed:\n{r.stdout[-3000:]}\n{r.stderr[-3000:]}")
+        raise AssertionError(
+            f"docker build (frontend) failed:\n{r.stdout[-3000:]}\n{r.stderr[-3000:]}"
+        )
 
 
 def test_nginx_and_compose_render(render, tmp_path):
@@ -78,7 +93,10 @@ def test_compose_prod_config_valid(render, tmp_path):
     assert docker
     r = subprocess.run(
         [docker, "compose", "-f", "compose.prod.yaml", "config"],
-        cwd=project, capture_output=True, text=True,
+        cwd=project,
+        check=False,
+        capture_output=True,
+        text=True,
         env={
             "PATH": __import__("os").environ["PATH"],
             "POSTGRES_PASSWORD": "x",
@@ -98,12 +116,16 @@ def test_compose_prod_config_valid(render, tmp_path):
 
 def test_compose_dev_config_valid(render, tmp_path):
     import os
+
     project = render(tmp_path)
     docker = shutil.which("docker")
     assert docker
     r = subprocess.run(
         [docker, "compose", "-f", "compose.yaml", "config"],
-        cwd=project, capture_output=True, text=True,
+        cwd=project,
+        check=False,
+        capture_output=True,
+        text=True,
         env={"PATH": os.environ["PATH"]},
     )
     if r.returncode != 0:
@@ -153,7 +175,7 @@ def test_dev_web_ssr_reaches_api_directly(render, tmp_path):
     # (http://localhost:<port>/api) fail inside the container; they must target the api service.
     project = render(tmp_path, frontend_port=13000)
     compose = (project / "compose.yaml").read_text()
-    web = compose[compose.index("  web:"):]
+    web = compose[compose.index("  web:") :]
     assert "INTERNAL_API_URL: http://api:8000" in web
 
 
@@ -180,8 +202,8 @@ def test_justfile_renders_with_recipes(render, tmp_path):
     assert "bootstrap:" in jf
     assert "docker compose -f compose.prod.yaml up" in jf
     # just interpolation survived Copier (raw), project_name substituted
-    assert "{{ message }}" in jf          # just param, preserved
-    assert "Acme App" in jf               # copier var, substituted
+    assert "{{ message }}" in jf  # just param, preserved
+    assert "Acme App" in jf  # copier var, substituted
 
 
 def test_fe_run_points_ssr_at_localhost_not_docker_host(render, tmp_path):
@@ -205,7 +227,7 @@ def test_justfile_lists_recipes(render, tmp_path):
     just = shutil.which("just")
     if not just:
         return  # just not installed in this env; skip gracefully
-    r = subprocess.run([just, "--list"], cwd=project, capture_output=True, text=True)
+    r = subprocess.run([just, "--list"], cwd=project, check=False, capture_output=True, text=True)
     assert r.returncode == 0, r.stderr
 
 
@@ -215,8 +237,8 @@ def test_makefile_renders_with_targets(render, tmp_path):
     assert "bootstrap:" in mf
     assert "be-run:" in mf
     assert "docker compose -f compose.prod.yaml up" in mf
-    assert "Acme App" in mf                    # copier var, substituted
-    assert "acme_app.app:app" in mf            # package_name substituted
+    assert "Acme App" in mf  # copier var, substituted
+    assert "acme_app.app:app" in mf  # package_name substituted
 
 
 def test_makefile_lists_targets(render, tmp_path):
@@ -225,7 +247,9 @@ def test_makefile_lists_targets(render, tmp_path):
     if not make:
         return  # make not installed in this env; skip gracefully
     # help is the default goal; it must parse and exit cleanly
-    r = subprocess.run([make, "-n", "help"], cwd=project, capture_output=True, text=True)
+    r = subprocess.run(
+        [make, "-n", "help"], cwd=project, check=False, capture_output=True, text=True
+    )
     assert r.returncode == 0, r.stderr
 
 

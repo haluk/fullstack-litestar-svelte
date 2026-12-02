@@ -1,6 +1,5 @@
 import shutil
 import subprocess
-from pathlib import Path
 
 
 def test_backend_package_dir_uses_package_name(render, tmp_path):
@@ -26,7 +25,11 @@ def test_env_files_configure_keycloak(render, tmp_path):
     project = render(tmp_path, keycloak_client_secret="kc-real-secret")
     example = (project / ".env.example").read_text()
     env = (project / ".env").read_text()
-    for key in ("KEYCLOAK_URL=", "KEYCLOAK_REALM=acme-app", "KEYCLOAK_CLIENT_ID=acme-app-web"):
+    for key in (
+        "KEYCLOAK_URL=",
+        "KEYCLOAK_REALM=acme-app",
+        "KEYCLOAK_CLIENT_ID=acme-app-web",
+    ):
         assert key in example and key in env
     # the answered client secret lands only in the git-ignored .env
     assert "KEYCLOAK_CLIENT_SECRET=kc-real-secret" in env
@@ -67,13 +70,15 @@ def test_backend_db_module_uses_advanced_alchemy(render, tmp_path):
     project = render(tmp_path)
     db_py = (project / "backend" / "src" / "acme_app" / "lib" / "db.py").read_text()
     assert "from advanced_alchemy.extensions.litestar import" in db_py
-    assert "before_send_handler=\"autocommit\"" in db_py
+    assert 'before_send_handler="autocommit"' in db_py
 
 
 def _run_checked(cmd, cwd):
-    result = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True)
+    result = subprocess.run(cmd, cwd=cwd, check=False, capture_output=True, text=True)
     if result.returncode != 0:
-        raise AssertionError(f"{' '.join(cmd)} failed (exit {result.returncode}):\n{result.stdout}\n{result.stderr}")
+        raise AssertionError(
+            f"{' '.join(cmd)} failed (exit {result.returncode}):\n{result.stdout}\n{result.stderr}"
+        )
 
 
 def test_rendered_backend_passes_static_checks(render, tmp_path):
@@ -83,7 +88,9 @@ def test_rendered_backend_passes_static_checks(render, tmp_path):
     assert uv, "uv must be installed to run the static gate"
     _run_checked([uv, "sync"], backend)
     _run_checked([uv, "run", "ruff", "check", "."], backend)
-    _run_checked([uv, "run", "mypy", "src"], backend)
+    _run_checked([uv, "run", "ruff", "format", "--check", "."], backend)
+    _run_checked([uv, "run", "ty", "check"], backend)
+    _run_checked([uv, "run", "deptry", "."], backend)
 
 
 def test_migrations_env_is_templatized(render, tmp_path):
@@ -103,7 +110,13 @@ def test_backend_has_middleware_settings(render, tmp_path):
     project = render(tmp_path)
     pkg = project / "backend" / "src" / "acme_app"
     config_py = (pkg / "config.py").read_text()
-    for setting in ("cors_origins", "allowed_hosts", "rate_limit_per_minute", "metrics_enabled", "log_requests"):
+    for setting in (
+        "cors_origins",
+        "allowed_hosts",
+        "rate_limit_per_minute",
+        "metrics_enabled",
+        "log_requests",
+    ):
         assert setting in config_py
     assert (pkg / "lib" / "request_id.py").is_file()
     assert "litestar[standard,prometheus]" in (project / "backend" / "pyproject.toml").read_text()

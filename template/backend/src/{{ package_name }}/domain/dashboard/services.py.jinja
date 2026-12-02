@@ -26,7 +26,9 @@ class DashboardService:
                 select(
                     func.count(),
                     func.count().filter(Item.created_at >= week_ago),
-                    func.count().filter(Item.created_at >= two_weeks_ago, Item.created_at < week_ago),
+                    func.count().filter(
+                        Item.created_at >= two_weeks_ago, Item.created_at < week_ago
+                    ),
                     func.count(Item.description).filter(Item.description != ""),
                 )
             )
@@ -37,9 +39,13 @@ class DashboardService:
         rows = await self.session.execute(
             select(day_col, func.count()).where(day_col >= first_day).group_by(day_col)
         )
-        per_day = {day: count for day, count in rows.tuples()}
+        # Not dict(...): Result has .keys(), so dict() would treat it as a mapping.
+        per_day = {day: count for day, count in rows.tuples()}  # noqa: C416
         daily = [
-            DailyCount(day=first_day + timedelta(days=i), count=per_day.get(first_day + timedelta(days=i), 0))
+            DailyCount(
+                day=first_day + timedelta(days=i),
+                count=per_day.get(first_day + timedelta(days=i), 0),
+            )
             for i in range(days)
         ]
 

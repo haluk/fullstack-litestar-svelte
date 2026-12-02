@@ -72,8 +72,8 @@ check:
 	cd backend && uv lock --locked
 	@echo "Linting code: Running pre-commit"
 	cd backend && uv run pre-commit run -a
-	@echo "Static type checking: Running mypy"
-	cd backend && uv run mypy
+	@echo "Static type checking: Running ty"
+	cd backend && uv run ty check
 	@echo "Checking for obsolete dependencies: Running deptry"
 	cd backend && uv run deptry .
 

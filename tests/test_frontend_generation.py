@@ -30,7 +30,7 @@ def test_no_leftover_jinja_anywhere_in_frontend(render, tmp_path):
             continue
         try:
             text = path.read_text()
-        except (UnicodeDecodeError, OSError):
+        except UnicodeDecodeError, OSError:
             continue
         assert "{{" not in text, f"leftover Jinja in {path.relative_to(fe)}"
 
@@ -69,7 +69,7 @@ def test_generated_frontend_installs_checks_builds(render, tmp_path):
     assert bun, "bun must be installed for the frontend gate"
 
     def run(args):
-        result = subprocess.run([bun, *args], cwd=fe, capture_output=True, text=True)
+        result = subprocess.run([bun, *args], cwd=fe, check=False, capture_output=True, text=True)
         if result.returncode != 0:
             raise AssertionError(f"bun {' '.join(args)} failed:\n{result.stdout}\n{result.stderr}")
 

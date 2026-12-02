@@ -30,7 +30,7 @@ services:
     restart: unless-stopped
 
   keycloak:
-    image: quay.io/keycloak/keycloak:26.8.1
+    image: quay.io/keycloak/keycloak:26.8.2
     # Imports the realm on first boot only; later boots keep what was changed in the console.
     command: start --import-realm
     depends_on:

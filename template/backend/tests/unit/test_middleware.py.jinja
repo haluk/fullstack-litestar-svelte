@@ -1,5 +1,5 @@
 import logging
-from collections.abc import AsyncIterator, Callable
+from collections.abc import AsyncGenerator, Callable
 from contextlib import asynccontextmanager
 from typing import Any
 
@@ -13,7 +13,7 @@ from {{ package_name }}.config import Settings
 @pytest.fixture
 def client_with(token_verifier) -> Callable[..., Any]:
     @asynccontextmanager
-    async def _client(**overrides: Any) -> AsyncIterator[AsyncTestClient]:
+    async def _client(**overrides: Any) -> AsyncGenerator[AsyncTestClient]:
         async with AsyncTestClient(app=create_app(token_verifier, Settings(**overrides))) as client:
             yield client
 
@@ -67,7 +67,9 @@ async def test_cors_allows_only_configured_origins(client_with) -> None:
 async def test_allowed_hosts_rejects_unknown_host(client_with) -> None:
     async with client_with(allowed_hosts=["api", "testserver.local"]) as client:
         assert (await client.get("/api/health")).status_code == 200
-        assert (await client.get("/api/health", headers={"Host": "evil.example"})).status_code == 400
+        assert (
+            await client.get("/api/health", headers={"Host": "evil.example"})
+        ).status_code == 400
 
 
 async def test_rate_limit_is_per_user(client_with, auth_headers) -> None:

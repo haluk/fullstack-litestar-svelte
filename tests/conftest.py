@@ -1,4 +1,5 @@
 """Pytest fixtures for exercising the Copier template."""
+
 from pathlib import Path
 
 import copier

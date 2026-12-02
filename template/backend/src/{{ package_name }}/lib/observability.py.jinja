@@ -1,4 +1,5 @@
 """Logging, request logging, rate limiting and metrics wiring."""
+
 import copy
 from typing import Any
 
@@ -26,10 +27,18 @@ def logging_config(settings: Settings) -> LoggingConfig:
     return LoggingConfig(
         filters={"request_id": {"()": RequestIdFilter}},
         formatters={
-            "standard": {"format": "%(asctime)s %(levelname)s [%(request_id)s] %(name)s: %(message)s"}
+            "standard": {
+                "format": "%(asctime)s %(levelname)s [%(request_id)s] %(name)s: %(message)s"
+            }
         },
         handlers=handlers,
-        loggers={"litestar": {"level": settings.log_level, "handlers": ["queue_listener"], "propagate": False}},
+        loggers={
+            "litestar": {
+                "level": settings.log_level,
+                "handlers": ["queue_listener"],
+                "propagate": False,
+            }
+        },
         root={"handlers": ["queue_listener"], "level": settings.log_level},
         # log unhandled exceptions in production too, not only in debug mode; client
         # errors (4xx) are expected and already show up in the request log
@@ -87,4 +96,6 @@ def prometheus_config(settings: Settings) -> PrometheusConfig | None:
     if not settings.metrics_enabled:
         return None
     # group_path labels by route template (/api/items/{item_id}), keeping cardinality low
-    return PrometheusConfig(app_name="{{ package_name }}", prefix="{{ package_name }}", exclude=NOISY_PATHS, group_path=True)
+    return PrometheusConfig(
+        app_name="{{ package_name }}", prefix="{{ package_name }}", exclude=NOISY_PATHS, group_path=True
+    )

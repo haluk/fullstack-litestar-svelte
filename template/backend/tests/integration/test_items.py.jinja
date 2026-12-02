@@ -13,7 +13,9 @@ async def test_item_crud_requires_auth(client, auth_headers) -> None:
     headers = auth_headers()
 
     # authenticated create
-    resp = await client.post("/api/items", json={"name": "Widget", "description": "a thing"}, headers=headers)
+    resp = await client.post(
+        "/api/items", json={"name": "Widget", "description": "a thing"}, headers=headers
+    )
     assert resp.status_code == 201
     item_id = resp.json()["id"]
 

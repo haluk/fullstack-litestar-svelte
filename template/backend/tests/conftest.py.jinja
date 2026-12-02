@@ -1,4 +1,5 @@
 """Shared test fixtures for the {{ project_name }} backend."""
+
 import time
 from collections.abc import AsyncIterator, Callable, Iterator
 from types import SimpleNamespace
@@ -47,7 +48,9 @@ def _make_token(*, key: Any = None, **overrides: Any) -> str:
 
 @pytest.fixture
 def token_verifier() -> KeycloakTokenVerifier:
-    return KeycloakTokenVerifier(issuer=TEST_ISSUER, audience=TEST_AUDIENCE, key_provider=_StaticKeys())
+    return KeycloakTokenVerifier(
+        issuer=TEST_ISSUER, audience=TEST_AUDIENCE, key_provider=_StaticKeys()
+    )
 
 
 @pytest.fixture

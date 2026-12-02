@@ -4,6 +4,7 @@ Login, registration and user management happen in Keycloak. The frontend obtains
 access token via OIDC and sends it as ``Authorization: Bearer <token>``; this module
 checks its signature (realm JWKS), issuer, audience and expiry.
 """
+
 from __future__ import annotations
 
 from typing import Any, Protocol
