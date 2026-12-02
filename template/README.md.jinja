@@ -102,8 +102,7 @@ CSRF and session middleware are intentionally absent: the API authenticates with
 tokens (nothing for a browser to forge), and SvelteKit already checks the origin of form
 posts and keeps the session in `SameSite=Lax` httpOnly cookies.
 
-{%- if opentelemetry %}
-## Tracing (OpenTelemetry)
+{% if opentelemetry %}## Tracing (OpenTelemetry)
 
 `just dev` starts Jaeger (`http://localhost:16686`) and points `api` and `web` at it. Load a page,
 then pick the `{{ project_slug }}-web` service in Jaeger: one trace spans SvelteKit, the API
@@ -115,8 +114,7 @@ Tracing is off unless `OTEL_EXPORTER_OTLP_ENDPOINT` (an OTLP/HTTP URL such as
 (`compose.prod.yaml` passes it through; there is no Jaeger in the prod stack). `OTEL_SERVICE_NAME` overrides the service names.
 Jaeger here keeps traces in memory only.
 
-{%- endif %}
-## Updating from the template
+{% endif %}## Updating from the template
 
 ```bash
 copier update --trust
