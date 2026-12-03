@@ -270,6 +270,20 @@ def test_fe_run_points_ssr_at_localhost_not_docker_host(render, tmp_path):
         assert "api:8000" not in fe_run, f"{name}: must not use the docker host: {fe_run!r}"
 
 
+def test_dev_stack_checks_backend_is_visible_to_docker(render, tmp_path):
+    # Regression: with Colima/Lima, a project outside the VM's shared folders (e.g. /tmp)
+    # is bind-mounted as an empty dir, and api/web die with "No pyproject.toml found".
+    # dev/up must stop first with an explanation.
+    project = render(tmp_path)
+    check = "docker compose run --rm --no-deps --quiet-pull --entrypoint test api -f pyproject.toml"
+    for name in ("justfile", "Makefile"):
+        text = (project / name).read_text()
+        assert check in text, f"{name}: missing mount check"
+        for recipe in ("dev", "up"):
+            header = next(ln for ln in text.splitlines() if ln.startswith(f"{recipe}:"))
+            assert "check-mounts" in header, f"{name}: {recipe} must depend on check-mounts"
+
+
 def test_justfile_lists_recipes(render, tmp_path):
     project = render(tmp_path)
     just = shutil.which("just")

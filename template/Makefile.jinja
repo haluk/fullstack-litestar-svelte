@@ -7,7 +7,7 @@ export
 .DEFAULT_GOAL := help
 
 .PHONY: help bootstrap db be-upgrade be-run fe-run dev up down prod prod-down \
-        migrate makemigration lint fmt gen-api audit scan check be-test fe-test test build
+        check-mounts migrate makemigration lint fmt gen-api audit scan check be-test fe-test test build
 
 help: ## list available targets
 	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) \
@@ -37,11 +37,20 @@ fe-run: ## run the frontend dev server on your machine
 
 # --- dockerized development ---
 
-dev: ## dev stack (postgres + keycloak + api reload + web dev)
+dev: check-mounts ## dev stack (postgres + keycloak + api reload + web dev)
 	docker compose up
 
-up: ## dev stack in the background
+up: check-mounts ## dev stack in the background
 	docker compose up -d
+
+# Docker on a VM (Colima, Lima) only sees shared host folders; anywhere else (e.g. /tmp)
+# the bind mount is silently empty and api/web fail with "No pyproject.toml found".
+check-mounts:
+	@docker compose run --rm --no-deps --quiet-pull --entrypoint test api -f pyproject.toml || { \
+		echo "error: the api container cannot see backend/pyproject.toml." >&2; \
+		echo "  Docker is not sharing $(CURDIR) with its VM (Colima/Lima share only your home dir by default)." >&2; \
+		echo "  Move the project under your home directory, or add this path to the VM's mounts." >&2; \
+		exit 1; }
 
 down: ## stop the dev stack
 	docker compose down

@@ -35,11 +35,21 @@ fe-run:
 # --- dockerized development ---
 
 # dev stack (postgres + keycloak + api reload + web dev)
-dev:
+dev: check-mounts
 	docker compose up
 
-up:
+up: check-mounts
 	docker compose up -d
+
+# Docker on a VM (Colima, Lima) only sees shared host folders; anywhere else (e.g. /tmp)
+# the bind mount is silently empty and api/web fail with "No pyproject.toml found".
+[private]
+check-mounts:
+	@docker compose run --rm --no-deps --quiet-pull --entrypoint test api -f pyproject.toml || { \
+		echo "error: the api container cannot see backend/pyproject.toml." >&2; \
+		echo "  Docker is not sharing {{ '{{' }} justfile_directory() {{ '}}' }} with its VM (Colima/Lima share only your home dir by default)." >&2; \
+		echo "  Move the project under your home directory, or add this path to the VM's mounts." >&2; \
+		exit 1; }
 
 down:
 	docker compose down
