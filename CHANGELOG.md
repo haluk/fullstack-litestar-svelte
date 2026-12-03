@@ -1,3 +1,13 @@
+## v2.1.0 (2026-12-03)
+
+### Feat
+
+- default to Python 3.15 and move template tooling to 3.15
+
+### Fix
+
+- validate project name, slug and package name before generation
+
 ## v2.0.0 (2026-12-03)
 
 ### BREAKING CHANGE
