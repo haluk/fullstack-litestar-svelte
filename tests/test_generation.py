@@ -1,3 +1,8 @@
+import json
+import shutil
+import subprocess
+
+import pytest
 import yaml
 
 
@@ -127,3 +132,55 @@ def test_copier_answers_records_src_path(render, tmp_path):
     project = render(tmp_path)
     answers = yaml.safe_load((project / ".copier-answers.yml").read_text())
     assert "_src_path" in answers
+
+
+def test_environment_and_editor_files_exist(render, tmp_path):
+    project = render(tmp_path)
+    for name in (
+        "flake.nix",
+        ".envrc",
+        ".editorconfig",
+        ".dir-locals.el",
+        ".vscode/extensions.json",
+        ".vscode/settings.json",
+    ):
+        assert (project / name).is_file(), name
+    gitignore = (project / ".gitignore").read_text()
+    assert ".direnv/" in gitignore
+    assert "result" in gitignore.splitlines()
+
+
+def test_flake_uses_selected_python_version(render, tmp_path):
+    project = render(tmp_path, python_version="3.11")
+    flake = (project / "flake.nix").read_text()
+    assert "python311" in flake
+    assert "python314" not in flake
+    for tool in ("uv", "bun", "just", "trivy"):
+        assert tool in flake
+    assert "UV_PYTHON_DOWNLOADS" in flake
+
+
+def test_vscode_settings_are_plain_json(render, tmp_path):
+    project = render(tmp_path)
+    settings = json.loads((project / ".vscode" / "settings.json").read_text())
+    assert settings["python.languageServer"] == "None"
+    extensions = json.loads((project / ".vscode" / "extensions.json").read_text())
+    assert "astral-sh.ty" in extensions["recommendations"]
+
+
+@pytest.mark.skipif(shutil.which("emacs") is None, reason="emacs not installed")
+def test_dir_locals_parses_as_elisp(render, tmp_path):
+    project = render(tmp_path)
+    result = subprocess.run(
+        [
+            "emacs",
+            "--batch",
+            "--eval",
+            '(with-temp-buffer (insert-file-contents ".dir-locals.el") (read (current-buffer)))',
+        ],
+        cwd=project,
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 0, result.stderr

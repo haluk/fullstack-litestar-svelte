@@ -33,6 +33,8 @@ name = "cz_conventional_commits"
 version_provider = "pep621"
 tag_format = "v$version"
 update_changelog_on_bump = true
+gpg_sign = true
+annotated_tag = true
 
 [tool.uv]
 package = false

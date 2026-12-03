@@ -13,3 +13,7 @@ dist/
 
 # superpowers plan workspaces (agent scratch)
 .superpowers/
+
+# direnv / Nix
+.direnv/
+result

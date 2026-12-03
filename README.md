@@ -90,3 +90,7 @@ The generation suite builds Docker images and runs the rendered project's lint, 
 build gates, so it needs Docker, uv and bun. To run the full-stack e2e against a rendered
 project, use `./scripts/e2e-stack.sh` inside it. On macOS, render somewhere under your home
 directory (e.g. `./.dev-render`), because Docker Desktop can't bind-mount files from `/tmp`.
+
+A Nix flake (`nixos-26.05`) and `.envrc` provide a matching dev shell with Python, uv, bun and
+just: run `direnv allow` or `nix develop`. Generated projects ship the same setup (without a
+`flake.lock`), plus `.editorconfig`, `.vscode/` and an Emacs `.dir-locals.el` for ty.

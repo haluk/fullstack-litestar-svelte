@@ -66,6 +66,20 @@ just scan       # build both images; Trivy image + config scan (needs Docker)
 just check      # everything above plus ty, deptry and lockfile consistency
 ```
 
+## Environment and editors
+
+**Nix + direnv (optional).** `flake.nix` provides a dev shell with Python {{ python_version }}, `uv`, `bun`,
+`just`, `trivy` and `git`, and tells uv to use the Nix Python instead of downloading one. With
+[direnv](https://direnv.net) run `direnv allow`; otherwise `nix develop`. Nix tracks flakes through
+git, so `git add flake.nix` first. No `flake.lock` is committed: run `nix flake lock` to pin
+nixpkgs (`nixos-26.05`). Tool versions come from that nixpkgs and may differ slightly from the
+ones pinned in the Dockerfiles and CI.
+
+**Editors.** `.editorconfig` matches the Ruff and Prettier settings. `.vscode/` recommends the
+ty, Ruff, Svelte, ESLint, Prettier and Tailwind extensions and formats on save. For Emacs,
+`.dir-locals.el` disables the other Python language servers and runs `ty` from `backend/`
+(lsp-mode, or eglot); Emacs asks you to trust its `eval` form the first time.
+
 ## Authentication (Keycloak)
 
 All sign-in happens in Keycloak; the app has no passwords or user table of its own.
