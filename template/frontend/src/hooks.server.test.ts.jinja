@@ -131,6 +131,21 @@ describe('locale handling', () => {
 		await response;
 		expect(html('<html lang="%paraglide.lang%">')).toBe('<html lang="{{ i18n_locales.split(',')[-1] }}">');
 	});
+
+	it('falls through an unknown locale cookie to Accept-Language', async () => {
+		const { response, html } = run({
+			cookie: 'PARAGLIDE_LOCALE=xx',
+			'accept-language': '{{ i18n_locales.split(',')[-1] }}'
+		});
+		expect((await response).status).toBe(200);
+		expect(html('<html lang="%paraglide.lang%">')).toBe('<html lang="{{ i18n_locales.split(',')[-1] }}">');
+	});
+
+	it('falls back to the base locale when the cookie is unknown and no header is sent', async () => {
+		const { response, html } = run({ cookie: 'PARAGLIDE_LOCALE=xx' });
+		expect((await response).status).toBe(200);
+		expect(html('<html lang="%paraglide.lang%">')).toBe('<html lang="{{ i18n_locales.split(',')[0] }}">');
+	});
 });
 {%- endif %}
 

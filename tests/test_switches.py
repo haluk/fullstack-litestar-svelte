@@ -67,8 +67,8 @@ def test_valid_locales_accepted(render, tmp_path, locales):
 
 @pytest.mark.parametrize(
     "combo",
-    [{}, MINIMAL, {"i18n": True}],
-    ids=["default", "minimal", "i18n"],
+    [{}, MINIMAL, {"i18n": True}, {"include_examples": False, "i18n": True}],
+    ids=["default", "minimal", "i18n", "i18n-no-examples"],
 )
 def test_gates(render, tmp_path, combo):
     project = render(tmp_path, **combo)

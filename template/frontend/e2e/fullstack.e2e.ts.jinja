@@ -1,10 +1,30 @@
-import { expect, test } from '@playwright/test';
+import { expect, test{% if include_examples %}, type Page{% endif %} } from '@playwright/test';
 {%- if include_examples %}
 import { expectNoA11yViolations } from './a11y';
 {%- endif %}
 
 const BASE = process.env.E2E_BASE_URL ?? 'http://localhost';
 const username = `e2e-${Date.now()}`;
+{%- if include_examples %}
+
+// every visited page is scanned in both colour schemes
+async function expectNoA11yViolationsInBothSchemes(page: Page) {
+	await expectNoA11yViolations(page);
+	// the theme class is applied at load, so flip it directly rather than emulating the media query
+	// and let the colour transitions settle, or axe would sample mid-fade colours
+	const setDark = (dark: boolean) =>
+		page.evaluate(async (on) => {
+			document.documentElement.classList.toggle('dark', on);
+			await Promise.all(document.getAnimations().map((animation) => animation.finished));
+		}, dark);
+	await setDark(true);
+	try {
+		await expectNoA11yViolations(page);
+	} finally {
+		await setDark(false);
+	}
+}
+{%- endif %}
 
 test('{% if include_examples %}register in Keycloak → create item → see it on the dashboard → logout{% else %}register in Keycloak → land back signed in → logout{% endif %}', async ({ page }) => {
 	// a too-strict Content-Security-Policy fails silently in the UI; make it fail here
@@ -46,19 +66,19 @@ test('{% if include_examples %}register in Keycloak → create item → see it o
 	await expect(page.locator('#name-error')).toBeVisible();
 	await expect(page.getByLabel('Name')).toHaveAttribute('aria-describedby', 'name-error');
 	expect(createRequests).toBe(0);
-	await expectNoA11yViolations(page);
+	await expectNoA11yViolationsInBothSchemes(page);
 
 	await page.getByLabel('Name').fill('E2E Widget');
 	await page.getByRole('button', { name: /^add$/i }).click();
 	await expect(page.getByText('E2E Widget')).toBeVisible();
-	await expectNoA11yViolations(page);
+	await expectNoA11yViolationsInBothSchemes(page);
 
 	// the dashboard aggregates the same data from the API
 	await page.getByRole('link', { name: 'Dashboard', exact: true }).click();
 	await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
 	await expect(page.getByText('E2E Widget')).toBeVisible();
 	await expect(page.getByRole('img', { name: /Items created per day/ })).toBeVisible();
-	await expectNoA11yViolations(page);
+	await expectNoA11yViolationsInBothSchemes(page);
 {%- else %}
 
 	// back in the app with a session
