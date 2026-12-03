@@ -71,7 +71,9 @@ export default defineConfig(({ mode }) => ({
 			include: ['src/lib/**/*.{ts,svelte}', 'src/hooks.server.ts'],
 			exclude: [
 				'src/lib/components/ui/**',
+{%- if i18n %}
 				'src/lib/paraglide/**',
+{%- endif %}
 				'src/lib/api/schema.d.ts',
 				// a table of strings (or, with i18n, a re-export); messages.test.ts covers the wiring
 				'src/lib/messages.ts',

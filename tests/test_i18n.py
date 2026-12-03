@@ -26,8 +26,13 @@ def test_default_render_has_no_i18n(render, tmp_path):
     assert "paraglide" not in (frontend / "package.json").read_text()
     messages = (frontend / "src/lib/messages.ts").read_text()
     assert "paraglide" not in messages
-    assert "paraglide" not in (frontend / "src/hooks.server.ts").read_text()
-    assert "paraglideVitePlugin" not in (frontend / "vite.config.ts").read_text()
+    for path in frontend.rglob("*"):
+        if path.is_file() and "node_modules" not in path.parts and ".git" not in path.parts:
+            try:
+                text = path.read_text().lower()
+            except UnicodeDecodeError:
+                continue
+            assert "paraglide" not in text, path.relative_to(frontend)
     assert 'lang="en"' in (frontend / "src/app.html").read_text()
 
 
