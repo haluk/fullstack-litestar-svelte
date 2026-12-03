@@ -186,3 +186,7 @@ _tasks:
   - command: "bunx playwright install chromium"
     working_directory: "frontend"
     when: "{{ bootstrap }}"
+  # Nix flakes only see files git tracks, so stage everything for `use flake` (.envrc).
+  # Only on the first copy: on update, leave the index for the user to review.
+  - command: "git add -A"
+    when: "{{ _copier_operation == 'copy' }}"

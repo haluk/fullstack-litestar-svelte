@@ -76,6 +76,18 @@ def test_generation_initializes_git_repo(render, tmp_path):
     assert (project / ".git").is_dir()
 
 
+def test_generation_stages_files_for_nix_flakes(render, tmp_path):
+    # Regression: Nix flakes only see files git tracks, so `use flake` failed with
+    # "Path 'flake.nix' ... is not tracked by Git" on a fresh project.
+    project = render(tmp_path)
+    staged = subprocess.run(
+        ["git", "ls-files"], cwd=project, check=True, capture_output=True, text=True
+    ).stdout.splitlines()
+    for path in ("flake.nix", ".envrc", "backend/pyproject.toml", "backend/uv.lock"):
+        assert path in staged, path
+    assert ".env" not in staged  # gitignored secrets stay out of the index
+
+
 def test_dotenv_contains_real_password(render, tmp_path):
     project = render(tmp_path)
     env = (project / ".env").read_text()
