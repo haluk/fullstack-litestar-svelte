@@ -1,3 +1,9 @@
+## v2.1.1 (2026-12-03)
+
+### Fix
+
+- stop make/just dev and up when Docker cannot see the backend
+
 ## v2.1.0 (2026-12-03)
 
 ### Feat
