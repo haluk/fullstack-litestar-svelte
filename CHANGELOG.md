@@ -1,3 +1,40 @@
+## v2.0.0 (2026-12-03)
+
+### BREAKING CHANGE
+
+- generated projects now require committed uv.lock and bun.lock; Docker builds fail without them.
+
+### Feat
+
+- add Nix flake, direnv and editor settings
+- add optional Paraglide translations
+- validate the items form with Superforms and Zod
+- add a light/dark/system theme toggle
+- add error pages
+- trace SvelteKit server requests and add Jaeger to the dev stack
+- add OpenTelemetry tracing to the API
+- generate typed API client from the OpenAPI schema
+- scan images and config with Trivy
+- add security headers to the nginx config
+- enforce backend and frontend coverage thresholds
+- generate and enforce lockfiles in generated projects
+- add include_examples, opentelemetry and i18n copier switches
+
+### Fix
+
+- freeze e2e installs, anchor result ignore, rename Trivy config step, correct telemetry docstring
+- keep example files in updates from pre-switch releases
+- keep Paraglide out of projects without i18n
+- pin @axe-core/playwright to ^4.14.1
+- restore OpenTelemetry pins and README spacing
+- propagate trace context from SvelteKit to the API
+- drop setuptools and wheel from the backend runtime image
+- harden runtime images (apt upgrade, drop unused package managers)
+
+### Refactor
+
+- group example message keys in one guarded block per file
+
 ## v1.1.0 (2026-12-02)
 
 ### Feat
