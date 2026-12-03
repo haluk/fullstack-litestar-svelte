@@ -29,16 +29,17 @@ wired for docker compose + nginx deployment.
 ## What you get
 
 - **Backend** — Litestar 2 + advanced-alchemy (SQLAlchemy 2 async, Alembic migrations) on
-  Postgres, with a layered repository → service → controller structure. Sample `items`
-  CRUD and a `dashboard` aggregate endpoint.
+  Postgres, with a layered repository → service → controller structure. Optional sample
+  `items` CRUD and a `dashboard` aggregate endpoint (`include_examples`), and optional
+  OpenTelemetry tracing (`opentelemetry`, with Jaeger in the dev compose stack).
 - **Authentication** — [Keycloak](https://www.keycloak.org/) owns login, registration and
   roles; the app stores no passwords. The API verifies Keycloak bearer tokens against the
   realm's JWKS (signature, issuer, audience, expiry), exposes `GET /api/me`, and offers a
   `requires_realm_role(...)` guard. The SvelteKit server is the OIDC client (authorization
   code + PKCE) and keeps tokens in httpOnly cookies, refreshing them automatically.
 - **Frontend** — SvelteKit 3 + shadcn-svelte + Tailwind CSS 4 (bun, adapter-node): a landing
-  page, a dashboard (stat tiles, 14-day activity chart, recent items) fed by the API, and an
-  items page.
+  page and, with the examples, a dashboard (stat tiles, 14-day activity chart, recent items)
+  fed by the API and an items page. Optional Paraglide translations (`i18n`).
 - **Infrastructure** — dev `compose.yaml` (Postgres, Keycloak with an auto-imported realm,
   hot-reloading api and web) and prod `compose.prod.yaml` (nginx in front of web, api and
   Keycloak at `/auth/`, with a dedicated Postgres for Keycloak). Multi-stage Dockerfiles.
@@ -73,7 +74,18 @@ The Keycloak admin console is at `http://localhost:8080/admin` (user `admin`).
 | `keycloak_admin_password` | `admin` | Secret: `.env` only |
 | `keycloak_client_secret` | `change-me-client-secret` | Secret: `.env` only; shared by Keycloak and the SvelteKit server |
 | `domain` | `localhost` | Deployment domain (nginx `server_name`) |
+| `include_examples` | `true` | Ship the sample Items feature and Dashboard (backend, migration, frontend pages, tests); `false` leaves an empty app skeleton |
+| `opentelemetry` | `true` | OpenTelemetry tracing for api and web, plus Jaeger in the dev compose stack; `false` removes every trace of it |
+| `i18n` | `false` | Paraglide translations in the frontend, with a locale switcher |
+| `i18n_locales` | `en,de` | Comma-separated locale codes (e.g. `en,pt-BR`); the first is the base locale. Only asked when `i18n` is on |
 | `bootstrap` | `false` | Run `uv sync` and `bun install` after generation |
+
+Generation needs network access: Copier tasks run `uv lock` and `bun install --lockfile-only`
+to create `backend/uv.lock` and `frontend/bun.lock`.
+
+The switches (`include_examples`, `opentelemetry`, `i18n`) are fixed at generation time:
+changing them later, e.g. with `copier update`, is not supported. Projects generated from 1.x
+can be upgraded with `copier update --trust`; the new switches then take their defaults.
 
 Production (`just prod`) additionally requires `KEYCLOAK_DB_PASSWORD` in the environment, and
 `ORIGIN` should be the public URL (Keycloak is then served at `$ORIGIN/auth`).
