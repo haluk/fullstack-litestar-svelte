@@ -39,16 +39,26 @@ _answers_file: .copier-answers.yml
 project_name:
   type: str
   help: "Project name, as shown in the app (e.g. Acme App)"
+  validator: "{% if not (project_name | trim) %}Project name must not be empty.{% endif %}"
 
+# The validators below run before any task, so a bad name never reaches `uv lock` or `bun install`.
 project_slug:
   type: str
   help: "Project slug: lowercase with dashes, used for folders, URLs and the Keycloak realm (e.g. acme-app)"
-  default: "{{ project_name | lower | replace(' ', '-') | replace('_', '-') }}"
+  default: "{{ project_name | lower | regex_replace('[^a-z0-9]+', '-') | regex_replace('^-+|-+$', '') }}"
+  validator: >-
+    {% if not (project_slug | regex_search('^[a-z0-9]+(-[a-z0-9]+)*$')) %}
+    Use lowercase letters and digits separated by single dashes, e.g. acme-app.
+    {% endif %}
 
 package_name:
   type: str
   help: "Python package name: lowercase with underscores (e.g. acme_app)"
   default: "{{ project_slug | replace('-', '_') }}"
+  validator: >-
+    {% if not (package_name | regex_search('^[a-z]([a-z0-9_]*[a-z0-9])?$')) %}
+    Use a lowercase Python identifier that starts with a letter and ends with a letter or digit, e.g. acme_app.
+    {% endif %}
 
 author_name:
   type: str
