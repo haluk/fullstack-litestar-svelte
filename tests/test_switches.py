@@ -65,8 +65,13 @@ def test_valid_locales_accepted(render, tmp_path, locales):
     assert f"i18n_locales: {locales}" in (project / ".copier-answers.yml").read_text()
 
 
-def test_minimal_project_passes_gates(render, tmp_path):
-    project = render(tmp_path, **MINIMAL)
+@pytest.mark.parametrize(
+    "combo",
+    [{}, MINIMAL, {"i18n": True}],
+    ids=["default", "minimal", "i18n"],
+)
+def test_gates(render, tmp_path, combo):
+    project = render(tmp_path, **combo)
     backend, frontend = project / "backend", project / "frontend"
     uv, bun = shutil.which("uv"), shutil.which("bun")
     assert uv and bun, "uv and bun must be installed to run the gates"

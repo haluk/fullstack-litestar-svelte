@@ -10,6 +10,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # test_update needs the release tags
 
       - name: Install uv
         uses: astral-sh/setup-uv@v10.4.1

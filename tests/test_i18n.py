@@ -6,8 +6,6 @@ import subprocess
 
 import pytest
 
-from tests.conftest import run_checked
-
 PARAGLIDE_FILES = [
     "frontend/project.inlang/settings.json",
     "frontend/messages/en.json",
@@ -90,13 +88,3 @@ def test_off_mode_messages_match_en_json(render, tmp_path, include_examples):
         text=True,
     )
     assert json.loads(result.stdout) == en
-
-
-def test_i18n_project_passes_frontend_gates(render, tmp_path):
-    project = render(tmp_path, i18n=True)
-    frontend = project / "frontend"
-    bun = shutil.which("bun")
-    assert bun, "bun must be installed to run the gates"
-    run_checked([bun, "install"], frontend)
-    for script in ("check", "lint", "test:unit", "build"):
-        run_checked([bun, "run", script], frontend)

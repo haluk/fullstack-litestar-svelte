@@ -1,7 +1,3 @@
-import shutil
-import subprocess
-
-
 def test_frontend_package_json_substitutes_name(render, tmp_path):
     project = render(tmp_path)
     pkg = (project / "frontend" / "package.json").read_text()
@@ -67,23 +63,6 @@ def test_frontend_app_css_has_theme_tokens(render, tmp_path):
     assert "--primary:" in css
     assert ".dark {" in css
     assert "--color-primary: var(--primary);" in css
-
-
-def test_generated_frontend_installs_checks_builds(render, tmp_path):
-    project = render(tmp_path)
-    fe = project / "frontend"
-    bun = shutil.which("bun")
-    assert bun, "bun must be installed for the frontend gate"
-
-    def run(args):
-        result = subprocess.run([bun, *args], cwd=fe, check=False, capture_output=True, text=True)
-        if result.returncode != 0:
-            raise AssertionError(f"bun {' '.join(args)} failed:\n{result.stdout}\n{result.stderr}")
-
-    run(["install"])
-    run(["run", "check"])
-    run(["run", "lint"])
-    run(["run", "build"])
 
 
 def test_frontend_uses_adapter_node_and_shadcn(render, tmp_path):
