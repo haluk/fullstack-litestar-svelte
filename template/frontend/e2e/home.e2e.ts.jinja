@@ -44,6 +44,27 @@ test('theme persists and passes CSP', async ({ page }) => {
 	expect(problems).toEqual([]);
 });
 
+{%- if i18n and 'de' in i18n_locales.split(',') and 'en' in i18n_locales.split(',') %}
+
+test('switching the language translates the page and sets <html lang>', async ({ page }) => {
+	await page.goto('/');
+	await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+	await expect(page.getByRole('link', { name: 'Login' })).toBeVisible();
+
+	await page.getByRole('button', { name: 'Deutsch' }).click();
+	await expect(page.getByRole('link', { name: 'Anmelden' })).toBeVisible();
+	await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+{%- if include_examples %}
+	await expect(page.getByRole('link', { name: 'Übersicht', exact: true })).toBeVisible();
+{%- endif %}
+	await expectNoA11yViolations(page);
+
+	// the choice sticks across reloads
+	await page.reload();
+	await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+});
+{%- endif %}
+
 for (const colorScheme of ['light', 'dark'] as const) {
 	test(`landing page has no serious accessibility violations (${colorScheme})`, async ({
 		page

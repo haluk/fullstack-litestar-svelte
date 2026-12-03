@@ -1,4 +1,7 @@
 import type { Handle, HandleFetch } from '@sveltejs/kit/hooks';
+{%- if i18n %}
+import { sequence } from '@sveltejs/kit/hooks';
+{%- endif %}
 {%- if opentelemetry %}
 import { context, propagation } from '@opentelemetry/api';
 {%- endif %}
@@ -11,6 +14,9 @@ import {
 	secondsUntilExpiry,
 	storeTokens
 } from '#lib/server/oidc.js';
+{%- if i18n %}
+import { paraglideMiddleware } from '#lib/paraglide/server.js';
+{%- endif %}
 
 // Refresh a little before expiry so a token never lapses mid-request to the API.
 const REFRESH_LEEWAY_SECONDS = 30;
@@ -23,7 +29,7 @@ const VALID_REQUEST_ID = /^[A-Za-z0-9._-]{1,128}$/;
 // reflect process.env mutations made at test time. Behavior is identical:
 // SvelteKit's node adapter runtime also reads INTERNAL_API_URL from
 // process.env, so this has no effect on production behavior.
-export const handle: Handle = async ({ event, resolve }) => {
+export const authHandle: Handle = async ({ event, resolve }) => {
 	const { cookies } = event;
 	const incomingId = event.request.headers.get('x-request-id') ?? '';
 	event.locals.requestId = VALID_REQUEST_ID.test(incomingId)
@@ -63,6 +69,22 @@ export const handle: Handle = async ({ event, resolve }) => {
 	}
 	return response;
 };
+
+{%- if i18n %}
+// Detects the locale (cookie, then Accept-Language, then the base locale) and puts it in the
+// <html lang> attribute. resolve() is still SvelteKit's, so CSP nonces are untouched.
+export const localeHandle: Handle = ({ event, resolve }) =>
+	// no URL strategy, so the request needs no rewriting; the middleware only scopes the locale
+	paraglideMiddleware(event.request, ({ locale }) => {
+		return resolve(event, {
+			transformPageChunk: ({ html }) => html.replace('%paraglide.lang%', locale)
+		});
+	});
+
+export const handle: Handle = sequence(localeHandle, authHandle);
+{%- else %}
+export const handle: Handle = authHandle;
+{%- endif %}
 
 export const handleFetch: HandleFetch = async ({ event, request, fetch }) => {
 	const apiPrefix = event.url.origin + '/api/';

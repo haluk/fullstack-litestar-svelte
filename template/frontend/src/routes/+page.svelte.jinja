@@ -7,28 +7,29 @@
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Card from '#lib/components/ui/card/index.js';
 	import { APP_NAME } from '#lib/config.js';
+	import { m } from '#lib/messages.js';
 	let { data } = $props();
 
 	const features = [
 		{
 			icon: ShieldCheck,
-			title: 'Single sign-on',
-			text: 'Keycloak handles login, registration and roles. Your app never sees a password.'
+			title: m.feature_sso_title(),
+			text: m.feature_sso_text()
 		},
 		{
 			icon: Zap,
-			title: 'Fast async API',
-			text: 'Litestar with a layered architecture and Postgres via advanced-alchemy.'
+			title: m.feature_api_title(),
+			text: m.feature_api_text()
 		},
 		{
 			icon: LayoutDashboard,
-			title: 'Polished UI',
-			text: 'SvelteKit and shadcn-svelte components, styled with Tailwind CSS.'
+			title: m.feature_ui_title(),
+			text: m.feature_ui_text()
 		},
 		{
 			icon: Container,
-			title: 'Ship anywhere',
-			text: 'Docker Compose for development and an nginx-fronted production stack.'
+			title: m.feature_ship_title(),
+			text: m.feature_ship_text()
 		}
 	];
 </script>
@@ -52,33 +53,30 @@
 		Litestar · SvelteKit · Keycloak
 	</span>
 	<h1 class="mx-auto mt-6 max-w-3xl text-4xl font-bold tracking-tight text-balance sm:text-6xl">
-		Welcome to {APP_NAME}
+		{m.hero_title({ appName: APP_NAME })}
 	</h1>
 	<p class="mx-auto mt-5 max-w-xl text-lg text-pretty text-muted-foreground">
-{%- if include_examples %}
-		Everything you need to go from idea to production: secure sign-in, a typed API and a dashboard
-		wired to real data.
-{%- else %}
-		Everything you need to go from idea to production: secure sign-in, a typed API and a polished
-		UI.
-{%- endif %}
+		{m.hero_subtitle()}
 	</p>
 	<div class="mt-8 flex flex-wrap justify-center gap-3">
 {%- if include_examples %}
 		{% raw %}{#if data.user}{% endraw %}
 			<Button href="/dashboard" size="lg">
-				Open dashboard <ArrowRight class="size-4" />
+				{m.hero_open_dashboard()}
+				<ArrowRight class="size-4" />
 			</Button>
 		{:else}
 			<Button href="/login?returnTo=/dashboard" size="lg" data-sveltekit-reload>
-				Get started <ArrowRight class="size-4" />
+				{m.hero_get_started()}
+				<ArrowRight class="size-4" />
 			</Button>
 		{/if}
-		<Button href="/items" size="lg" variant="outline">Browse items</Button>
+		<Button href="/items" size="lg" variant="outline">{m.hero_browse_items()}</Button>
 {%- else %}
 		{% raw %}{#if !data.user}{% endraw %}
 			<Button href="/login?returnTo=/" size="lg" data-sveltekit-reload>
-				Get started <ArrowRight class="size-4" />
+				{m.hero_get_started()}
+				<ArrowRight class="size-4" />
 			</Button>
 		{/if}
 {%- endif %}
@@ -86,9 +84,9 @@
 </section>
 
 <section class="mt-16">
-	<h2 class="text-center text-2xl font-semibold tracking-tight">Built on a solid foundation</h2>
+	<h2 class="text-center text-2xl font-semibold tracking-tight">{m.foundation_title()}</h2>
 	<p class="mt-2 text-center text-muted-foreground">
-		Sensible defaults, so you can focus on your product.
+		{m.foundation_subtitle()}
 	</p>
 	<div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
 		{% raw %}{#each features{% endraw %} as feature (feature.title)}
@@ -109,8 +107,8 @@
 <section
 	class="mt-16 flex flex-col items-center gap-4 rounded-2xl bg-primary px-6 py-12 text-center text-primary-foreground"
 >
-	<h2 class="text-2xl font-semibold tracking-tight">Ready when you are</h2>
-	<p class="max-w-md opacity-80">Sign in to see the dashboard update as you add items.</p>
-	<Button href="/dashboard" variant="secondary" size="lg">Go to dashboard</Button>
+	<h2 class="text-2xl font-semibold tracking-tight">{m.cta_title()}</h2>
+	<p class="max-w-md opacity-80">{m.cta_text()}</p>
+	<Button href="/dashboard" variant="secondary" size="lg">{m.cta_button()}</Button>
 </section>
 {%- endif %}

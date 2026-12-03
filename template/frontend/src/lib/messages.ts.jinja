@@ -1,0 +1,116 @@
+{% if i18n -%}
+export { m } from '#lib/paraglide/messages.js';
+{%- else -%}
+// Plain English messages (i18n is off). Same keys and values as messages/en.json in an i18n build,
+// so components call `m.<key>()` in both modes.
+export const m = {
+	auth_login: () => 'Login'{%- if include_examples %},
+	nav_dashboard: () => 'Dashboard'
+{%- endif %}{%- if include_examples %},
+	nav_items: () => 'Items'
+{%- endif %},
+	auth_logout: () => 'Logout',
+	theme_label: ({ theme }: { theme: string }) => `Theme: ${theme}`,
+	theme_light: () => 'light',
+	theme_dark: () => 'dark',
+	theme_system: () => 'system',
+	locale_switcher_label: () => 'Language',
+	error_back_home: () => 'Back to home',
+	hero_title: ({ appName }: { appName: string }) => `Welcome to ${appName}`{%- if include_examples %},
+	hero_subtitle: () =>
+		'Everything you need to go from idea to production: secure sign-in, a typed API and a dashboard wired to real data.'
+{%- else %},
+	hero_subtitle: () =>
+		'Everything you need to go from idea to production: secure sign-in, a typed API and a polished UI.'
+{%- endif %}{%- if include_examples %},
+	hero_open_dashboard: () => 'Open dashboard'
+{%- endif %},
+	hero_get_started: () => 'Get started'{%- if include_examples %},
+	hero_browse_items: () => 'Browse items'
+{%- endif %},
+	foundation_title: () => 'Built on a solid foundation',
+	foundation_subtitle: () => 'Sensible defaults, so you can focus on your product.',
+	feature_sso_title: () => 'Single sign-on',
+	feature_sso_text: () =>
+		'Keycloak handles login, registration and roles. Your app never sees a password.',
+	feature_api_title: () => 'Fast async API',
+	feature_api_text: () => 'Litestar with a layered architecture and Postgres via advanced-alchemy.',
+	feature_ui_title: () => 'Polished UI',
+	feature_ui_text: () => 'SvelteKit and shadcn-svelte components, styled with Tailwind CSS.',
+	feature_ship_title: () => 'Ship anywhere',
+	feature_ship_text: () => 'Docker Compose for development and an nginx-fronted production stack.'{%- if include_examples %},
+	cta_title: () => 'Ready when you are'
+{%- endif %}{%- if include_examples %},
+	cta_text: () => 'Sign in to see the dashboard update as you add items.'
+{%- endif %}{%- if include_examples %},
+	cta_button: () => 'Go to dashboard'
+{%- endif %}{%- if include_examples %},
+	dashboard_title: () => 'Dashboard'
+{%- endif %}{%- if include_examples %},
+	dashboard_welcome: () => "Welcome back. Here's what's happening with your items."
+{%- endif %}{%- if include_examples %},
+	dashboard_welcome_named: ({ name }: { name: string }) =>
+		`Welcome back, ${name}. Here's what's happening with your items.`
+{%- endif %}{%- if include_examples %},
+	dashboard_add_item: () => 'Add item'
+{%- endif %}{%- if include_examples %},
+	stat_total: () => 'Total items'
+{%- endif %}{%- if include_examples %},
+	stat_all_time: () => 'All time'
+{%- endif %}{%- if include_examples %},
+	stat_week: () => 'Added this week'
+{%- endif %}{%- if include_examples %},
+	stat_vs_previous: () => 'vs. previous 7 days'
+{%- endif %}{%- if include_examples %},
+	stat_described: () => 'With a description'
+{%- endif %}{%- if include_examples %},
+	stat_described_hint: ({ described, total }: { described: number; total: number }) =>
+		`${described} of ${total} items`
+{%- endif %}{%- if include_examples %},
+	chart_title: () => 'Items created per day'
+{%- endif %}{%- if include_examples %},
+	chart_subtitle: ({ days }: { days: number }) => `Last ${days} days (UTC)`
+{%- endif %}{%- if include_examples %},
+	chart_label: ({ total, days, peak }: { total: number; days: number; peak: number }) =>
+		`Items created per day: ${total} over the last ${days} days, peak ${peak}.`
+{%- endif %}{%- if include_examples %},
+	view_label: () => 'View'
+{%- endif %}{%- if include_examples %},
+	view_chart: () => 'Chart'
+{%- endif %}{%- if include_examples %},
+	view_table: () => 'Table'
+{%- endif %}{%- if include_examples %},
+	table_day: () => 'Day'
+{%- endif %}{%- if include_examples %},
+	table_items: () => 'Items'
+{%- endif %}{%- if include_examples %},
+	recent_title: () => 'Recent items'
+{%- endif %}{%- if include_examples %},
+	recent_subtitle: () => 'The latest additions'
+{%- endif %}{%- if include_examples %},
+	recent_empty: () => 'No items yet.'
+{%- endif %}{%- if include_examples %},
+	recent_create_first: () => 'Create your first item'
+{%- endif %}{%- if include_examples %},
+	no_description: () => 'No description'
+{%- endif %}{%- if include_examples %},
+	item_count_one: ({ count }: { count: number }) => `${count} item`
+{%- endif %}{%- if include_examples %},
+	item_count_other: ({ count }: { count: number }) => `${count} items`
+{%- endif %}{%- if include_examples %},
+	items_title: () => 'Items'
+{%- endif %}{%- if include_examples %},
+	items_name: () => 'Name'
+{%- endif %}{%- if include_examples %},
+	items_description: () => 'Description'
+{%- endif %}{%- if include_examples %},
+	items_actions: () => 'Actions'
+{%- endif %}{%- if include_examples %},
+	items_add: () => 'Add'
+{%- endif %}{%- if include_examples %},
+	items_delete: () => 'Delete'
+{%- endif %}{%- if include_examples %},
+	items_empty: () => 'No items yet.'
+{%- endif %}
+};
+{%- endif %}

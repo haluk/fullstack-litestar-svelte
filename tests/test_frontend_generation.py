@@ -132,7 +132,9 @@ def test_frontend_has_landing_and_dashboard(render, tmp_path):
     project = render(tmp_path)
     fe = project / "frontend"
     landing = (fe / "src" / "routes" / "+page.svelte").read_text()
-    assert "Welcome to {APP_NAME}" in landing
+    assert "m.hero_title({ appName: APP_NAME })" in landing
+    messages = (fe / "src" / "lib" / "messages.ts").read_text()
+    assert "hero_title: ({ appName }: { appName: string }) => `Welcome to ${appName}`" in messages
     dashboard = fe / "src" / "routes" / "dashboard"
     assert "/dashboard" in (dashboard / "+page.server.ts").read_text()
     assert (fe / "src" / "lib" / "components" / "dashboard" / "DailyBarChart.svelte").is_file()

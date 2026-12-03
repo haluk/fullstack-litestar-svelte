@@ -1,6 +1,8 @@
 <script lang="ts">
 	// Single-series column chart: one validated hue, no legend (the card title names it),
 	// thin bars with a 4px rounded data-end, hairline grid, hover tooltip per day.
+	import { m } from '#lib/messages.js';
+
 	let { data }: { data: { day: string; count: number }[] } = $props();
 
 	const HEIGHT = 260;
@@ -63,7 +65,7 @@
 		{width}
 		height={HEIGHT}
 		role="img"
-		aria-label={`Items created per day: ${total} over the last ${data.length} days, peak ${scale.max}.`}
+		aria-label={m.chart_label({ total, days: data.length, peak: scale.max })}
 	>
 		{#each scale.ticks as tick (tick)}
 			<line x1={M.left} x2={width - M.right} y1={y(tick)} y2={y(tick)} class="grid" />
@@ -99,7 +101,11 @@
 			<div class="text-muted-foreground">
 				{fmtDay(d.day, { weekday: 'short', month: 'short', day: 'numeric' })}
 			</div>
-			<div class="font-medium">{d.count} {d.count === 1 ? 'item' : 'items'}</div>
+			<div class="font-medium">
+				{d.count === 1
+					? m.item_count_one({ count: d.count })
+					: m.item_count_other({ count: d.count })}
+			</div>
 		</div>
 	{/if}
 </div>

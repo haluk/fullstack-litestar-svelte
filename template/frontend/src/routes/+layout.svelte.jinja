@@ -7,13 +7,17 @@
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { APP_NAME } from '#lib/config.js';
 	import ThemeToggle from '#lib/components/ThemeToggle.svelte';
+{%- if i18n %}
+	import LocaleSwitcher from '#lib/components/LocaleSwitcher.svelte';
+{%- endif %}
+	import { m } from '#lib/messages.js';
 	let { children, data } = $props();
 
 {%- if include_examples %}
 
 	const links = [
-		{ href: resolve('/dashboard'), label: 'Dashboard' },
-		{ href: resolve('/items'), label: 'Items' }
+		{ href: resolve('/dashboard'), label: m.nav_dashboard() },
+		{ href: resolve('/items'), label: m.nav_items() }
 	];
 {%- endif %}
 </script>
@@ -45,17 +49,22 @@
 			</nav>
 {%- endif %}
 			<div class="ml-auto flex items-center gap-3 text-sm">
+{%- if i18n %}
+				<LocaleSwitcher />
+{%- endif %}
 				<ThemeToggle />
 				{% raw %}{#if data.user}{% endraw %}
 					<span class="hidden text-muted-foreground sm:inline">
 						{data.user.name ?? data.user.username}
 					</span>
 					<form method="POST" action="/logout">
-						<Button type="submit" variant="outline" size="sm">Logout</Button>
+						<Button type="submit" variant="outline" size="sm">{m.auth_logout()}</Button>
 					</form>
 				{:else}
 					<!-- /login is a server endpoint that redirects to Keycloak -->
-					<Button href="/login?returnTo={{ '/dashboard' if include_examples else '/' }}" size="sm" data-sveltekit-reload>Login</Button>
+					<Button href="/login?returnTo={{ '/dashboard' if include_examples else '/' }}" size="sm" data-sveltekit-reload>
+						{m.auth_login()}
+					</Button>
 				{/if}
 			</div>
 		</div>

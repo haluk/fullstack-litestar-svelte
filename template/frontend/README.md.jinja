@@ -17,6 +17,22 @@ bun install
 bun run dev        # proxies /api → http://localhost:8000
 ```
 
+{%- if i18n %}
+
+## Translations
+
+Text lives in `messages/<locale>.json` ([Paraglide](https://inlang.com/m/gerre34r/library-inlang-paraglideJs)) and is used as `m.<key>()`
+(`import { m } from '#lib/messages.js'`). Locales: `{{ i18n_locales }}`; the first is the base locale. The
+locale comes from the `PARAGLIDE_LOCALE` cookie (set by the language switcher), then the browser's
+`Accept-Language`, then the base locale. `bun install` / `bun run dev` / `bun run build` compile the
+messages into `src/lib/paraglide` (git-ignored).
+
+`de.json` is translated; every other locale file started as a copy of `en.json` and still needs
+translating (until then it shows English). To add a locale, add it to `locales` in
+`project.inlang/settings.json` and create its `messages/<locale>.json`. Validation messages
+(Zod) and `src/error.html` stay in English.
+{%- endif %}
+
 ## Test
 
 ```bash

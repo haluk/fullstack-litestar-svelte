@@ -22,3 +22,6 @@ Thumbs.db
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 /coverage
+
+# Paraglide (generated from messages/*.json)
+/src/lib/paraglide

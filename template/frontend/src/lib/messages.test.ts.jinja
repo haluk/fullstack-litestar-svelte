@@ -1,0 +1,40 @@
+import { describe, expect, it } from 'vitest';
+import { m } from '#lib/messages.js';
+{%- if i18n %}
+import { baseLocale, extractLocaleFromRequest } from '#lib/paraglide/runtime.js';
+{%- endif %}
+
+describe('messages', () => {
+	it('interpolates parameters', () => {
+		expect(m.hero_title({ appName: 'Acme' })).toContain('Acme');
+	});
+});
+{%- if i18n %}
+
+describe('locale detection', () => {
+	const request = (headers: Record<string, string> = {}) => new Request('http://x/', { headers });
+
+	it('uses the base locale when nothing else matches', () => {
+		expect(extractLocaleFromRequest(request())).toBe(baseLocale);
+		expect(baseLocale).toBe('{{ i18n_locales.split(',')[0] }}');
+	});
+
+	it('ignores an unsupported locale cookie', () => {
+		const locale = extractLocaleFromRequest(
+			request({ cookie: 'PARAGLIDE_LOCALE=xx', 'accept-language': '{{ i18n_locales.split(',')[-1] }}' })
+		);
+		expect(locale).toBe('{{ i18n_locales.split(',')[-1] }}');
+	});
+
+	it('ignores an unsupported locale cookie and, without a header, uses the base locale', () => {
+		expect(extractLocaleFromRequest(request({ cookie: 'PARAGLIDE_LOCALE=xx' }))).toBe(baseLocale);
+	});
+
+	it('prefers the locale cookie over Accept-Language', () => {
+		const locale = extractLocaleFromRequest(
+			request({ cookie: 'PARAGLIDE_LOCALE={{ i18n_locales.split(',')[0] }}', 'accept-language': 'xx' })
+		);
+		expect(locale).toBe('{{ i18n_locales.split(',')[0] }}');
+	});
+});
+{%- endif %}

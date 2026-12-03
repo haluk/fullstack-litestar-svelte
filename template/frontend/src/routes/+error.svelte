@@ -2,6 +2,7 @@
 	import { page } from '$app/state';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Card from '#lib/components/ui/card/index.js';
+	import { m } from '#lib/messages.js';
 </script>
 
 <svelte:head>
@@ -15,7 +16,7 @@
 			<Card.Description class="text-base">{page.error?.message}</Card.Description>
 		</Card.Header>
 		<Card.Content>
-			<Button href="/">Back to home</Button>
+			<Button href="/">{m.error_back_home()}</Button>
 		</Card.Content>
 	</Card.Root>
 </div>

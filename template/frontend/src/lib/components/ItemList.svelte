@@ -8,6 +8,7 @@
 		TableRow
 	} from '#lib/components/ui/table/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
+	import { m } from '#lib/messages.js';
 
 	export interface Item {
 		id: string;
@@ -20,14 +21,14 @@
 </script>
 
 {#if items.length === 0}
-	<p class="text-muted-foreground">No items yet.</p>
+	<p class="text-muted-foreground">{m.items_empty()}</p>
 {:else}
 	<Table>
 		<TableHeader>
 			<TableRow>
-				<TableHead>Name</TableHead>
-				<TableHead>Description</TableHead>
-				<TableHead>Actions</TableHead>
+				<TableHead>{m.items_name()}</TableHead>
+				<TableHead>{m.items_description()}</TableHead>
+				<TableHead>{m.items_actions()}</TableHead>
 			</TableRow>
 		</TableHeader>
 		<TableBody>
@@ -38,7 +39,7 @@
 					<TableCell>
 						<form method="POST" action="?/delete">
 							<input type="hidden" name="id" value={item.id} />
-							<Button type="submit" variant="destructive" size="sm">Delete</Button>
+							<Button type="submit" variant="destructive" size="sm">{m.items_delete()}</Button>
 						</form>
 					</TableCell>
 				</TableRow>

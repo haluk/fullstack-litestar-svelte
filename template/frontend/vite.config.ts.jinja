@@ -2,10 +2,22 @@ import adapter from '@sveltejs/adapter-node';
 import tailwindcss from '@tailwindcss/vite';
 import { sveltekit } from '@sveltejs/kit/vite';
 import { defineConfig } from 'vitest/config';
+{%- if i18n %}
+import { paraglideVitePlugin } from '@inlang/paraglide-js';
+{%- endif %}
 
 export default defineConfig(({ mode }) => ({
 	plugins: [
 		tailwindcss(),
+{%- if i18n %}
+		// compiles messages/*.json into src/lib/paraglide (git-ignored); `prepare` does the same
+		paraglideVitePlugin({
+			project: './project.inlang',
+			outdir: './src/lib/paraglide',
+			outputStructure: 'message-modules',
+			strategy: ['cookie', 'preferredLanguage', 'baseLocale']
+		}),
+{%- endif %}
 		sveltekit({
 			compilerOptions: {
 				runes: ({ filename }) =>
@@ -61,6 +73,8 @@ export default defineConfig(({ mode }) => ({
 				'src/lib/components/ui/**',
 				'src/lib/paraglide/**',
 				'src/lib/api/schema.d.ts',
+				// a table of strings (or, with i18n, a re-export); messages.test.ts covers the wiring
+				'src/lib/messages.ts',
 				'src/lib/utils.ts',
 				'**/*.test.ts'
 			],

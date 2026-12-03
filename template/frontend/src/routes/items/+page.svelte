@@ -5,6 +5,7 @@
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Label } from '#lib/components/ui/label/index.js';
 	import ItemList from '#lib/components/ItemList.svelte';
+	import { m } from '#lib/messages.js';
 	import { itemCreateSchema } from '#lib/schemas/item.js';
 
 	let { data, form: actionData } = $props();
@@ -16,11 +17,11 @@
 	});
 </script>
 
-<h1 class="mb-4 text-xl font-semibold">Items</h1>
+<h1 class="mb-4 text-xl font-semibold">{m.items_title()}</h1>
 
 <form method="POST" action="?/create" use:enhance class="mb-6 flex items-start gap-2">
 	<div class="flex flex-col gap-1">
-		<Label for="name">Name</Label>
+		<Label for="name">{m.items_name()}</Label>
 		<Input
 			id="name"
 			name="name"
@@ -32,7 +33,7 @@
 		{#if $errors.name}<p id="name-error" class="text-sm text-destructive">{$errors.name[0]}</p>{/if}
 	</div>
 	<div class="flex flex-col gap-1">
-		<Label for="description">Description</Label>
+		<Label for="description">{m.items_description()}</Label>
 		<Input
 			id="description"
 			name="description"
@@ -44,7 +45,7 @@
 			<p id="description-error" class="text-sm text-destructive">{$errors.description[0]}</p>
 		{/if}
 	</div>
-	<Button type="submit" class="mt-6">Add</Button>
+	<Button type="submit" class="mt-6">{m.items_add()}</Button>
 </form>
 {#if $errors._errors}<p class="text-sm text-destructive" role="alert">{$errors._errors[0]}</p>{/if}
 {#if actionData && 'error' in actionData}

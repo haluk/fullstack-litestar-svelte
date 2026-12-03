@@ -25,6 +25,12 @@ _exclude:
   - "{% if not opentelemetry %}backend/tests/unit/test_telemetry.py{% endif %}"
   - "{% if not opentelemetry %}frontend/src/instrumentation.server.ts{% endif %}"
   - "{% if not opentelemetry %}frontend/src/instrumentation.server.test.ts{% endif %}"
+  # i18n
+  - "{% if not i18n %}frontend/project.inlang{% endif %}"
+  - "{% if not i18n %}frontend/messages{% endif %}"
+  - "{% if not i18n %}frontend/scripts{% endif %}"
+  - "{% if not i18n %}frontend/src/lib/components/LocaleSwitcher.svelte{% endif %}"
+  - "{% if not i18n %}frontend/src/lib/components/LocaleSwitcher.svelte.test.ts{% endif %}"
 _answers_file: .copier-answers.yml
 
 project_name:
@@ -149,6 +155,10 @@ bootstrap:
 
 _tasks:
   - "git init -q"
+  # i18n: create/remove message files for the chosen locales, then delete this one-off script
+  - command: "bun scripts/init-locales.mjs {{ i18n_locales }} && rm scripts/init-locales.mjs && { rmdir scripts 2>/dev/null || true; }"
+    working_directory: "frontend"
+    when: "{{ i18n }}"
   - command: "uv lock"
     working_directory: "backend"
   - command: "bun install --lockfile-only"

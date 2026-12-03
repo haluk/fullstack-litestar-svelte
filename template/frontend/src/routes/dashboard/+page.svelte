@@ -8,6 +8,7 @@
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Card from '#lib/components/ui/card/index.js';
 	import * as Table from '#lib/components/ui/table/index.js';
+	import { m } from '#lib/messages.js';
 	let { data } = $props();
 
 	const s = $derived(data.summary);
@@ -36,35 +37,36 @@
 
 <div class="flex flex-wrap items-end justify-between gap-4">
 	<div>
-		<h1 class="text-3xl font-semibold tracking-tight">Dashboard</h1>
+		<h1 class="text-3xl font-semibold tracking-tight">{m.dashboard_title()}</h1>
 		<p class="mt-1 text-muted-foreground">
-			Welcome back{data.user ? `, ${data.user.name ?? data.user.username}` : ''}. Here's what's
-			happening with your items.
+			{data.user
+				? m.dashboard_welcome_named({ name: data.user.name ?? data.user.username })
+				: m.dashboard_welcome()}
 		</p>
 	</div>
-	<Button href="/items"><Plus class="size-4" /> Add item</Button>
+	<Button href="/items"><Plus class="size-4" /> {m.dashboard_add_item()}</Button>
 </div>
 
 <div class="mt-8 grid gap-4 md:grid-cols-3">
 	<StatTile
-		label="Total items"
+		label={m.stat_total()}
 		value={fmt.format(s.total_items)}
 		icon={Package}
-		hint="All time"
+		hint={m.stat_all_time()}
 		hero
 	/>
 	<StatTile
-		label="Added this week"
+		label={m.stat_week()}
 		value={fmt.format(s.created_last_7_days)}
 		icon={Sparkles}
 		delta={s.created_last_7_days - s.created_previous_7_days}
-		deltaLabel="vs. previous 7 days"
+		deltaLabel={m.stat_vs_previous()}
 	/>
 	<StatTile
-		label="With a description"
+		label={m.stat_described()}
 		value={`${describedPct}%`}
 		icon={FileText}
-		hint={`${s.described_items} of ${s.total_items} items`}
+		hint={m.stat_described_hint({ described: s.described_items, total: s.total_items })}
 	/>
 </div>
 
@@ -72,20 +74,20 @@
 	<Card.Root class="lg:col-span-3">
 		<Card.Header class="flex flex-row items-start justify-between gap-4">
 			<div class="grid gap-1.5">
-				<Card.Title>Items created per day</Card.Title>
-				<Card.Description>Last {s.daily.length} days (UTC)</Card.Description>
+				<Card.Title>{m.chart_title()}</Card.Title>
+				<Card.Description>{m.chart_subtitle({ days: s.daily.length })}</Card.Description>
 			</div>
-			<div class="flex rounded-md border p-0.5 text-xs" role="group" aria-label="View">
+			<div class="flex rounded-md border p-0.5 text-xs" role="group" aria-label={m.view_label()}>
 				{#each ['chart', 'table'] as const as v (v)}
 					<button
 						type="button"
-						class="rounded px-2 py-1 capitalize {view === v
+						class="rounded px-2 py-1 {view === v
 							? 'bg-muted font-medium'
 							: 'text-muted-foreground hover:text-foreground'}"
 						aria-pressed={view === v}
 						onclick={() => (view = v)}
 					>
-						{v}
+						{v === 'chart' ? m.view_chart() : m.view_table()}
 					</button>
 				{/each}
 			</div>
@@ -98,7 +100,9 @@
 					<Table.Root>
 						<Table.Header>
 							<Table.Row>
-								<Table.Head>Day</Table.Head><Table.Head class="text-right">Items</Table.Head>
+								<Table.Head>{m.table_day()}</Table.Head><Table.Head class="text-right">
+									{m.table_items()}
+								</Table.Head>
 							</Table.Row>
 						</Table.Header>
 						<Table.Body>
@@ -117,8 +121,8 @@
 
 	<Card.Root class="lg:col-span-2">
 		<Card.Header>
-			<Card.Title>Recent items</Card.Title>
-			<Card.Description>The latest additions</Card.Description>
+			<Card.Title>{m.recent_title()}</Card.Title>
+			<Card.Description>{m.recent_subtitle()}</Card.Description>
 		</Card.Header>
 		<Card.Content>
 			{#if s.recent.length === 0}
@@ -126,8 +130,8 @@
 					class="flex flex-col items-center gap-3 rounded-lg border border-dashed py-10 text-center"
 				>
 					<Package class="size-8 text-muted-foreground" />
-					<p class="text-sm text-muted-foreground">No items yet.</p>
-					<Button href="/items" size="sm" variant="outline">Create your first item</Button>
+					<p class="text-sm text-muted-foreground">{m.recent_empty()}</p>
+					<Button href="/items" size="sm" variant="outline">{m.recent_create_first()}</Button>
 				</div>
 			{:else}
 				<ul class="divide-y">
@@ -136,7 +140,7 @@
 							<div class="min-w-0">
 								<p class="truncate text-sm font-medium">{item.name}</p>
 								<p class="truncate text-xs text-muted-foreground">
-									{item.description ?? 'No description'}
+									{item.description ?? m.no_description()}
 								</p>
 							</div>
 							<span class="shrink-0 text-xs text-muted-foreground">{fmtDate(item.created_at)}</span>

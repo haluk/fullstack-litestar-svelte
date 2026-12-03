@@ -5,7 +5,7 @@ import { AsyncLocalStorageContextManager } from '@opentelemetry/context-async-ho
 import { W3CTraceContextPropagator } from '@opentelemetry/core';
 import { BasicTracerProvider } from '@opentelemetry/sdk-trace-base';
 {%- endif %}
-import { handle, handleFetch } from './hooks.server';
+import { authHandle as handle, handleFetch{% if i18n %}, localeHandle{% endif %} } from './hooks.server';
 
 function makeEvent(origin = 'https://app.example.com', token?: string, requestId?: string) {
 	return { url: new URL(origin), locals: { token, requestId } } as any;
@@ -110,6 +110,29 @@ describe('request id', () => {
 		expect(seen!.headers.get('X-Request-ID')).toBe('rid-1');
 	});
 });
+
+{%- if i18n %}
+
+describe('locale handling', () => {
+	const run = (headers: HeadersInit = {}) => {
+		let options: any;
+		const response = localeHandle({
+			event: { request: new Request('http://x/', { headers }) } as any,
+			resolve: async (_event: unknown, opts: unknown) => {
+				options = opts;
+				return new Response('ok');
+			}
+		} as any);
+		return { response, html: (html: string) => options.transformPageChunk({ html }) as string };
+	};
+
+	it('puts the detected locale in <html lang>', async () => {
+		const { response, html } = run({ 'accept-language': '{{ i18n_locales.split(',')[-1] }}' });
+		await response;
+		expect(html('<html lang="%paraglide.lang%">')).toBe('<html lang="{{ i18n_locales.split(',')[-1] }}">');
+	});
+});
+{%- endif %}
 
 describe('handleFetch', () => {
 	it('rewrites same-origin /api to INTERNAL_API_URL and injects auth', async () => {

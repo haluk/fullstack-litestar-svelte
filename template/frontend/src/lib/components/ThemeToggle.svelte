@@ -1,9 +1,15 @@
 <script lang="ts">
 	import { Monitor, Moon, Sun } from '@lucide/svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
+	import { m } from '#lib/messages.js';
 	import { getTheme, setTheme, type Theme } from '#lib/theme.js';
 
 	const order: Theme[] = ['light', 'dark', 'system'];
+	const names: Record<Theme, () => string> = {
+		light: m.theme_light,
+		dark: m.theme_dark,
+		system: m.theme_system
+	};
 	let theme = $state<Theme>(getTheme());
 
 	function cycle() {
@@ -12,7 +18,12 @@
 	}
 </script>
 
-<Button variant="ghost" size="icon" aria-label="Theme: {theme}" onclick={cycle}>
+<Button
+	variant="ghost"
+	size="icon"
+	aria-label={m.theme_label({ theme: names[theme]() })}
+	onclick={cycle}
+>
 	{#if theme === 'light'}
 		<Sun aria-hidden="true" />
 	{:else if theme === 'dark'}
