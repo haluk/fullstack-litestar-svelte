@@ -19,9 +19,8 @@ Full-stack monorepo generated from [fullstack-litestar-svelte](https://github.co
 └── Makefile     # same tasks for `make` users
 ```
 
-> Generating this project resolves and commits-ready lockfiles (`backend/uv.lock`,
-> `frontend/bun.lock`), so `copier copy` needs network access. Commit both files; CI and
-> the Dockerfiles require them.
+> Generating this project creates lockfiles (`backend/uv.lock`, `frontend/bun.lock`) for you
+> to commit, so `copier copy` needs network access. CI and the Dockerfiles require both files.
 
 > Every `just <task>` below has an identical `make <task>` target — use whichever you prefer.
 

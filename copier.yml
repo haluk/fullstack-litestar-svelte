@@ -8,6 +8,9 @@ _exclude:
   - "__pycache__"
   - ".DS_Store"
   - ".git"
+  # include_examples / opentelemetry: `is defined` because `copier update` from a release that
+  # predates these switches evaluates this _exclude with the old answers, which lack them.
+  # The i18n entries need no guard: an undefined i18n is falsy, which already means "off" (exclude).
   # include_examples
   - "{% if include_examples is defined and not include_examples %}backend/src/{{ package_name }}/domain/items{% endif %}"
   - "{% if include_examples is defined and not include_examples %}backend/src/{{ package_name }}/domain/dashboard{% endif %}"

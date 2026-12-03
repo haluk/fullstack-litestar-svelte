@@ -29,8 +29,11 @@ messages into `src/lib/paraglide` (git-ignored).
 
 `de.json` is translated; every other locale file started as a copy of `en.json` and still needs
 translating (until then it shows English). To add a locale, add it to `locales` in
-`project.inlang/settings.json` and create its `messages/<locale>.json`. Validation messages
-(Zod) and `src/error.html` stay in English.
+`project.inlang/settings.json` and create its `messages/<locale>.json`. {% if include_examples %}Validation messages
+(Zod) and {% endif %}`src/error.html` stay in English.
+
+Building (including the Docker build) needs network access to `cdn.jsdelivr.net`, where the
+inlang message-format plugin is fetched.
 {%- endif %}
 
 ## Test
