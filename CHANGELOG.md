@@ -1,3 +1,9 @@
+## v2.1.2 (2026-12-03)
+
+### Fix
+
+- stage generated files so Nix flakes can see flake.nix
+
 ## v2.1.1 (2026-12-03)
 
 ### Fix
