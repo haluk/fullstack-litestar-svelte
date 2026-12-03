@@ -18,7 +18,7 @@
       devShells = forAllSystems (pkgs: {
         default = pkgs.mkShell {
           packages = [
-            pkgs.python314
+            pkgs.python315
             pkgs.uv
             pkgs.bun
             pkgs.just
@@ -27,7 +27,7 @@
 
           UV_PYTHON_DOWNLOADS = "never";
           shellHook = ''
-            export UV_PYTHON="${pkgs.python314}/bin/python"
+            export UV_PYTHON="${pkgs.python315}/bin/python"
           '';
         };
       });

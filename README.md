@@ -3,7 +3,7 @@
 [![Copier](https://img.shields.io/badge/Copier-ocopied-success)](https://copier.readthedocs.io/)
 [![License](https://img.shields.io/github/license/haluk/fullstack-litestar-svelte)](https://github.com/haluk/fullstack-litestar-svelte/blob/main/LICENSE)
 [![CI](https://img.shields.io/github/actions/workflow/status/haluk/fullstack-litestar-svelte/ci.yml?branch=main)](https://github.com/haluk/fullstack-litestar-svelte/actions/workflows/ci.yml)
-[![Python](https://img.shields.io/badge/python-%3E%3D3.14-blue)](https://www.python.org/)
+[![Python](https://img.shields.io/badge/python-%3E%3D3.15-blue)](https://www.python.org/)
 [![uv](https://img.shields.io/badge/uv-package%20manager-blueviolet)](https://github.com/astral-sh/uv)
 [![Ruff](https://img.shields.io/badge/Ruff-linting-fcc845)](https://docs.astral.sh/ruff/)
 [![ty](https://img.shields.io/badge/ty-type%20checking-261230)](https://docs.astral.sh/ty/)
@@ -65,7 +65,7 @@ The Keycloak admin console is at `http://localhost:8080/admin` (user `admin`).
 | `project_slug` | from `project_name` | Used for the Keycloak realm and client ids (`<slug>-web`, audience `<slug>-api`) |
 | `package_name` | from `project_slug` | Python package of the backend |
 | `author_name`, `author_email` | — | |
-| `python_version` | `3.14` | 3.11–3.14 |
+| `python_version` | `3.15` | 3.11–3.15 |
 | `db_name`, `db_user` | `package_name` | |
 | `db_password` | `changeme` | Secret: written only to the git-ignored `.env` |
 | `db_host`, `db_port` | `localhost`, `5432` | For host-based runs; compose uses the internal `db` service |

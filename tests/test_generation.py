@@ -154,7 +154,7 @@ def test_flake_uses_selected_python_version(render, tmp_path):
     project = render(tmp_path, python_version="3.11")
     flake = (project / "flake.nix").read_text()
     assert "python311" in flake
-    assert "python314" not in flake
+    assert "python315" not in flake
     for tool in ("uv", "bun", "just", "trivy"):
         assert tool in flake
     assert "UV_PYTHON_DOWNLOADS" in flake
