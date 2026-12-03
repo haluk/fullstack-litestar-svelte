@@ -75,7 +75,7 @@ jobs:
           severity: HIGH,CRITICAL
           ignore-unfixed: true
           exit-code: "1"
-      - name: Scan configuration (Dockerfiles, compose, workflows)
+      - name: Scan Dockerfiles
         uses: aquasecurity/trivy-action@0.36.0
         with:
           scan-type: config

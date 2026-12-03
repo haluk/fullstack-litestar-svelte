@@ -33,4 +33,4 @@ require_header() {
 require_header http://localhost/ "Permissions-Policy:"
 require_header http://localhost/ "Cross-Origin-Opener-Policy:"
 require_header http://localhost/api/health "Content-Security-Policy: default-src 'none'"
-(cd "$ROOT_DIR/frontend" && bun install && bunx playwright install --with-deps chromium && E2E_BASE_URL=http://localhost bun run test:e2e:full)
+(cd "$ROOT_DIR/frontend" && bun install --frozen-lockfile && bunx playwright install --with-deps chromium && E2E_BASE_URL=http://localhost bun run test:e2e:full)

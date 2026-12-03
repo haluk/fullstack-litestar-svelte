@@ -147,7 +147,7 @@ def test_environment_and_editor_files_exist(render, tmp_path):
         assert (project / name).is_file(), name
     gitignore = (project / ".gitignore").read_text()
     assert ".direnv/" in gitignore
-    assert "result" in gitignore.splitlines()
+    assert "/result" in gitignore.splitlines()
 
 
 def test_flake_uses_selected_python_version(render, tmp_path):

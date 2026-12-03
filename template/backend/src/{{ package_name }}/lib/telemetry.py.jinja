@@ -21,7 +21,8 @@ def telemetry_plugin(
     """Trace requests (and queries, when ``db`` is given) to an OTLP/HTTP collector.
 
     Returns None, creating no provider, exporter or connection, while no endpoint is set.
-    The provider is passed to the plugin rather than installed globally.
+    The tracer provider is passed to the plugin rather than set globally, but the SQLAlchemy
+    instrumentor patches SQLAlchemy process-wide (it is a singleton), so call this once.
     """
     if not settings.otel_exporter_otlp_endpoint:
         return None
