@@ -15,6 +15,7 @@ _exclude:
   - "{% if not include_examples %}backend/tests/integration/test_items.py{% endif %}"
   - "{% if not include_examples %}backend/tests/integration/test_dashboard.py{% endif %}"
   - "{% if not include_examples %}frontend/src/routes/items{% endif %}"
+  - "{% if not include_examples %}frontend/src/lib/schemas{% endif %}"
   - "{% if not include_examples %}frontend/src/routes/dashboard{% endif %}"
   - "{% if not include_examples %}frontend/src/lib/components/ItemList.svelte{% endif %}"
   - "{% if not include_examples %}frontend/src/lib/components/ItemList.svelte.test.ts{% endif %}"

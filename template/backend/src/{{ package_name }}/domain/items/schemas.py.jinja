@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import datetime
+from typing import Annotated
 from uuid import UUID
 
 import msgspec
@@ -9,8 +10,8 @@ from {{ package_name }}.domain.items.models import Item
 
 
 class ItemCreate(msgspec.Struct):
-    name: str
-    description: str | None = None
+    name: Annotated[str, msgspec.Meta(min_length=1, max_length=200)]
+    description: Annotated[str, msgspec.Meta(max_length=2000)] | None = None
 
 
 class ItemRead(msgspec.Struct):

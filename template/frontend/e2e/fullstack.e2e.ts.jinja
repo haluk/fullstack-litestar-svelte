@@ -36,7 +36,19 @@ test('{% if include_examples %}register in Keycloak → create item → see it o
 
 	// back in the app with a session, on the page we originally asked for
 	await expect(page).toHaveURL(new RegExp('/items$'));
-	await page.getByPlaceholder('Name').fill('E2E Widget');
+
+	// an empty name is rejected inline and never reaches the API
+	let createRequests = 0;
+	page.on('request', (r) => {
+		if (r.method() === 'POST' && r.url().includes('/items')) createRequests++;
+	});
+	await page.getByRole('button', { name: /^add$/i }).click();
+	await expect(page.locator('#name-error')).toBeVisible();
+	await expect(page.getByLabel('Name')).toHaveAttribute('aria-describedby', 'name-error');
+	expect(createRequests).toBe(0);
+	await expectNoA11yViolations(page);
+
+	await page.getByLabel('Name').fill('E2E Widget');
 	await page.getByRole('button', { name: /^add$/i }).click();
 	await expect(page.getByText('E2E Widget')).toBeVisible();
 	await expectNoA11yViolations(page);
