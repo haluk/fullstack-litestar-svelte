@@ -1,4 +1,7 @@
 import { expect, test } from '@playwright/test';
+{%- if include_examples %}
+import { expectNoA11yViolations } from './a11y';
+{%- endif %}
 
 const BASE = process.env.E2E_BASE_URL ?? 'http://localhost';
 const username = `e2e-${Date.now()}`;
@@ -36,12 +39,14 @@ test('{% if include_examples %}register in Keycloak → create item → see it o
 	await page.getByPlaceholder('Name').fill('E2E Widget');
 	await page.getByRole('button', { name: /^add$/i }).click();
 	await expect(page.getByText('E2E Widget')).toBeVisible();
+	await expectNoA11yViolations(page);
 
 	// the dashboard aggregates the same data from the API
 	await page.getByRole('link', { name: 'Dashboard', exact: true }).click();
 	await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
 	await expect(page.getByText('E2E Widget')).toBeVisible();
 	await expect(page.getByRole('img', { name: /Items created per day/ })).toBeVisible();
+	await expectNoA11yViolations(page);
 {%- else %}
 
 	// back in the app with a session

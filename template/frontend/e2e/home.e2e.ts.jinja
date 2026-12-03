@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { expectNoA11yViolations } from './a11y';
 
 test('landing page renders the hero and navigation', async ({ page }) => {
 	await page.goto('/');
@@ -42,3 +43,21 @@ test('theme persists and passes CSP', async ({ page }) => {
 	await expect(page.locator('html')).toHaveClass(/dark/);
 	expect(problems).toEqual([]);
 });
+
+for (const colorScheme of ['light', 'dark'] as const) {
+	test(`landing page has no serious accessibility violations (${colorScheme})`, async ({
+		page
+	}) => {
+		await page.emulateMedia({ colorScheme });
+		await page.goto('/');
+		await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+		await expectNoA11yViolations(page);
+	});
+
+	test(`404 page has no serious accessibility violations (${colorScheme})`, async ({ page }) => {
+		await page.emulateMedia({ colorScheme });
+		await page.goto('/does-not-exist');
+		await expect(page.getByRole('heading', { level: 1 })).toContainText('404');
+		await expectNoA11yViolations(page);
+	});
+}
