@@ -195,7 +195,7 @@ wheels = [
 
 [[package]]
 name = "fullstack-litestar-svelte"
-version = "2.1.2"
+version = "2.1.3"
 source = { virtual = "." }
 
 [package.dev-dependencies]

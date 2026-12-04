@@ -1,3 +1,9 @@
+## v2.1.3 (2026-12-03)
+
+### Fix
+
+- make .envrc work without Nix and drop .vscode from generated projects
+
 ## v2.1.2 (2026-12-03)
 
 ### Fix
