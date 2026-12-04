@@ -1,6 +1,8 @@
-import json
+import os
 import shutil
 import subprocess
+from functools import partial
+from pathlib import Path
 
 import pytest
 import yaml
@@ -153,13 +155,44 @@ def test_environment_and_editor_files_exist(render, tmp_path):
         ".envrc",
         ".editorconfig",
         ".dir-locals.el",
-        ".vscode/extensions.json",
-        ".vscode/settings.json",
     ):
         assert (project / name).is_file(), name
+    assert not (project / ".vscode").exists()
     gitignore = (project / ".gitignore").read_text()
     assert ".direnv/" in gitignore
     assert "/result" in gitignore.splitlines()
+
+
+def test_envrc_activates_venv_and_only_uses_flake_with_nix(render, tmp_path):
+    # Not everybody has Nix: .envrc must always activate backend/.venv and only
+    # load the flake when `nix` is on PATH.
+    project = render(tmp_path)
+    envrc = (project / ".envrc").read_text()
+    assert "if has nix; then\n  use flake\nfi" in envrc
+    assert 'export VIRTUAL_ENV="$PWD/backend/.venv"' in envrc
+    assert "PATH_add backend/.venv/bin" in envrc
+
+    direnv, bash = shutil.which("direnv"), shutil.which("bash")
+    if not (direnv and bash):
+        return  # direnv not installed in this env; skip the live check
+    # a machine without Nix: no nix on PATH, and none of the user's direnv config/approvals
+    path = os.pathsep.join(
+        dict.fromkeys([str(Path(direnv).parent), str(Path(bash).parent), "/usr/bin", "/bin"])
+    )
+    assert not shutil.which("nix", path=path), "test PATH must not contain nix"
+    env = {
+        "HOME": str(tmp_path / "home"),
+        "PATH": path,
+        "XDG_CONFIG_HOME": str(tmp_path / "xdg-config"),
+        "XDG_DATA_HOME": str(tmp_path / "xdg-data"),
+    }
+    run = partial(subprocess.run, cwd=project, env=env, capture_output=True, text=True)
+    assert run([direnv, "allow", "."]).returncode == 0
+    r = run([direnv, "exec", ".", "sh", "-c", 'echo "$VIRTUAL_ENV"; echo "$PATH"'])
+    assert r.returncode == 0, r.stderr
+    venv, exported_path = r.stdout.splitlines()
+    assert venv == str(project / "backend" / ".venv")
+    assert exported_path.split(os.pathsep)[0] == str(project / "backend" / ".venv" / "bin")
 
 
 def test_flake_uses_selected_python_version(render, tmp_path):
@@ -170,14 +203,6 @@ def test_flake_uses_selected_python_version(render, tmp_path):
     for tool in ("uv", "bun", "just", "trivy"):
         assert tool in flake
     assert "UV_PYTHON_DOWNLOADS" in flake
-
-
-def test_vscode_settings_are_plain_json(render, tmp_path):
-    project = render(tmp_path)
-    settings = json.loads((project / ".vscode" / "settings.json").read_text())
-    assert settings["python.languageServer"] == "None"
-    extensions = json.loads((project / ".vscode" / "extensions.json").read_text())
-    assert "astral-sh.ty" in extensions["recommendations"]
 
 
 @pytest.mark.skipif(shutil.which("emacs") is None, reason="emacs not installed")

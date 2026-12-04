@@ -104,5 +104,6 @@ project, use `./scripts/e2e-stack.sh` inside it. On macOS, render somewhere unde
 directory (e.g. `./.dev-render`), because Docker Desktop can't bind-mount files from `/tmp`.
 
 A Nix flake (`nixos-26.05`) and `.envrc` provide a matching dev shell with Python, uv, bun and
-just: run `direnv allow` or `nix develop`. Generated projects ship the same setup (without a
-`flake.lock`), plus `.editorconfig`, `.vscode/` and an Emacs `.dir-locals.el` for ty.
+just: run `direnv allow` or `nix develop`. Generated projects ship the same flake (without a
+`flake.lock`); their `.envrc` activates `backend/.venv` and loads the flake only when Nix is
+installed. They also get `.editorconfig` and an Emacs `.dir-locals.el` for ty.

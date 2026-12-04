@@ -67,16 +67,18 @@ just check      # everything above plus ty, deptry and lockfile consistency
 
 ## Environment and editors
 
-**Nix + direnv (optional).** `flake.nix` provides a dev shell with Python {{ python_version }}, `uv`, `bun`,
-`just`, `trivy` and `git`, and tells uv to use the Nix Python instead of downloading one. With
-[direnv](https://direnv.net) run `direnv allow`; otherwise `nix develop`. Nix tracks flakes through
-git, so `git add flake.nix` first. No `flake.lock` is committed: run `nix flake lock` to pin
-nixpkgs (`nixos-26.05`). Tool versions come from that nixpkgs and may differ slightly from the
-ones pinned in the Dockerfiles and CI.
+**direnv (optional).** With [direnv](https://direnv.net), run `direnv allow`: `.envrc` activates
+`backend/.venv` (create it with `make bootstrap` or `uv sync` in `backend/`), so `ruff`, `ty`,
+`pytest` and `litestar` work from anywhere in the project.
 
-**Editors.** `.editorconfig` matches the Ruff and Prettier settings. `.vscode/` recommends the
-ty, Ruff, Svelte, ESLint, Prettier and Tailwind extensions and formats on save. For Emacs,
-`.dir-locals.el` disables the other Python language servers and runs `ty` from `backend/`
+**Nix (optional).** If Nix is installed, `.envrc` also loads the dev shell from `flake.nix`
+(without direnv: `nix develop`). It provides Python {{ python_version }}, `uv`, `bun`, `just`, `trivy` and
+`git`, and tells uv to use the Nix Python instead of downloading one. Nix only sees files git
+tracks; generation stages them all, but `git add` any new file the flake needs. No `flake.lock`
+is committed: run `nix flake lock` to pin nixpkgs (`nixos-26.05`). Tool versions come from that
+nixpkgs and may differ slightly from the ones pinned in the Dockerfiles and CI.
+
+**Editors.** `.editorconfig` matches the Ruff and Prettier settings. For Emacs, `.dir-locals.el` disables the other Python language servers and runs `ty` from `backend/`
 (lsp-mode, or eglot); Emacs asks you to trust its `eval` form the first time.
 
 ## Authentication (Keycloak)
